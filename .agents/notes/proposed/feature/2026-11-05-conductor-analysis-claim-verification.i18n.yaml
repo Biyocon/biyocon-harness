@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-11-05-conductor-analysis-claim-verification.md
-2026-11-05-conductor-analysis-claim-verification.md: 0a4cb6b57afbf3cbdf6d3f9516290c58cf2e06d1
-2026-11-05-conductor-analysis-claim-verification.zh.md: c114b591b2d55a90ac6684472379414bfe56331c
+2026-11-05-conductor-analysis-claim-verification.md: 890646e6719418e2565bb352dfb493662a9307d3
+2026-11-05-conductor-analysis-claim-verification.zh.md: 1ee40c8c9260e2a6bca61f683eee842a4c260209
