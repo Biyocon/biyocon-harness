@@ -25,3 +25,5 @@ The [critic browser regression](../../../../apps/web/tests/conductor-critic.e2e.
 ## Consequences
 
 Selected and expanded catalogs recover when identity becomes available, including after an older response is already in flight. The wire protocol and persisted records are unchanged. The browser may make one additional debounced catalog request at descriptor publication; duplicate projection frames can also request a refresh. The assembled English/Danish critic replay protects browser readiness independently of generic late-identity refresh; a partial catalog does not count as settled.
+
+The successful critic scenarios hold an unmodified real `subagent.list` response containing Arbiter until the host reports completion. Both languages assert that the browser still lacks Arbiter, even across two equal normalized captures. Releasing the response and awaiting the completed row precedes the settled golden comparison. Cleanup releases and drains intercepted requests before browser disposal. This pins browser readiness independently of descriptor-refresh correctness; equal captures alone cannot establish complete membership.
