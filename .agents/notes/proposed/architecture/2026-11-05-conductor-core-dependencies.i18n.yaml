@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-11-05-conductor-core-dependencies.md
-2026-11-05-conductor-core-dependencies.md: 8f70756fe2821a8d4b329335a6760f47414d3060
-2026-11-05-conductor-core-dependencies.zh.md: 38d5d68804cbd96b52d9cc0bdba5c625678c9b7e
+2026-11-05-conductor-core-dependencies.md: 46755207f5641208af54f6e0943eaad89d3514c1
+2026-11-05-conductor-core-dependencies.zh.md: ccb6d3c6d89c47d53e26bced72f09b8461cb8ffa
