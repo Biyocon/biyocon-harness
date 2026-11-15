@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-11-15-conductor-profile-shared-package-identity.md
+2026-11-15-conductor-profile-shared-package-identity.md: 3fdb52e0fb233281ffd5cb614a02468e191039ad
+2026-11-15-conductor-profile-shared-package-identity.zh.md: fe3cf7f624998f1dc266c436d42a60818955514d

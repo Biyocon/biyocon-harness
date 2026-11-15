@@ -8,6 +8,8 @@ Biyocon Harness rc.7 的可选 Conductor 宿主 bundle。须在 profile 的 `dsh
 
 ## 资源与安装
 
+此 bundle 将 `dsh-conductor`、`dsh-tool-conductor` 和 `dsh-conductor-presets` 作为自身运行时依赖安装。宿主已提供的包（包括 Cordis、scope、tools、skills 和会话服务）声明为对等依赖。profile 的 `autoInstallPeers: false` 设置使这些导入通过安装中的共享模块后备目录解析。若在 profile 中另行安装物理副本，Agent 组装和工具派发使用的进程内符号会失配。启用此 bundle 前，宿主必须提供兼容的 rc.7 对等依赖。
+
 已提交的 preset 树是生成投影，在安装或构建前即可使用。`pnpm run verify-conductor-resources` 不重新生成资源，而是检查精确正面清单与规范 SHA-256；静态 CI 与 doc-sync 执行此检查。包构建通过 [conductor-presets](../conductor-presets/README.md) 准备正面清单中明确列出的 27 个资源与两个 preset 文件，不递归复制任何规范来源目录。生成清单记录每个资源的 SHA-256；`pnpm run verify-conductor-pack` 对照规范字节验证实际 npm tarball，并拒绝缺失、额外或修改过的资源。CLI 不包含 Conductor preset 副本，也不导入准备逻辑。
 
 Biyocon 的源码命令在启动前准备相同资源；遇到精确匹配的旧 CLI 资源残留时拒绝启动并给出备份命令。[源码 checkout 升级流程](../../../.agents/notes/implemented/architecture/2026-11-12-conductor-rc7-host-bundle.md)要求在迁移前备份 profile 清单。包含 `dsh-base` 的现有 profile 通过安装方的一次性拆分迁移添加此 bundle；之后用户明确移除它的选择会得到尊重。严格的运行格式检查及不可用运行行为保持不变，不改写会话文件。

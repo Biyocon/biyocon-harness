@@ -2,6 +2,8 @@
 
 English | [中文](README.zh.md)
 
+`schemastery` is a host peer for this tool. The profile's shared module fallback supplies it alongside the other host-owned Conductor capabilities; the bundle installs only its three Conductor-specific packages.
+
 Mounting requires the session store to admit every required Conductor event type. Missing admission fails before tool or owner-controller registration and requests the compatible Conductor host bundle; patch-only mounting grants no admission. The presentation plugin in `dsh-conductor` owns both replay projections; the tool does not register them.
 
 The model-facing Conductor tool (`conductor`). It requires an objective, purpose, A/B/C entry and mandate-owner attribution; new runs also require an intake rationale, and analysis requires answer/recommendations and at least one measurable `acceptanceCriteria` item before any specialist starts. Constraints describe limits; deliverable requirements belong in acceptance criteria. Other inputs include cited material selectors and a resume id. Code admits the route and spawns a fresh structured-output specialist at each applicable stage. The model cannot grant write, quality-execution, or closeout authority. After Gate C validates an exact baseline, the tool asks the host approval seam once with the baseline hash, canonical paths, selected command bindings, and required effect profile; rejection, cancellation, or unavailable approval stops before any write-capable or quality child starts. It returns an implementation GO/NO-GO, an audited analysis report or a blocker; a GO never commits, pushes, merges, or deploys on its own.

@@ -8,6 +8,33 @@ import { execa } from 'execa'
 import { CONDUCTOR_ASSETS } from './prepare-assets.ts'
 
 const repository = fileURLToPath(new URL('../../../../', import.meta.url))
+const profilePackages = [
+  '@deepseek-ai/dsh-conductor',
+  '@deepseek-ai/dsh-conductor-presets',
+  '@deepseek-ai/dsh-tool-conductor',
+]
+
+interface DependencyManifest {
+  name: string
+  dependencies?: Record<string, string>
+}
+
+/** Reject direct profile dependencies that would install a second host module instance. */
+export function verifyConductorProfileDependencies(manifests: DependencyManifest[]): void {
+  const host = manifests.find(manifest => manifest.name === '@deepseek-ai/dsh-conductor-host-rc7')
+  if (host === undefined) throw new Error('Conductor host package manifest is missing')
+  if (JSON.stringify(Object.keys(host.dependencies ?? {}).sort()) !== JSON.stringify(profilePackages.toSorted())) {
+    throw new Error('Conductor host must directly install exactly the three Conductor profile packages')
+  }
+  const allowed = new Set(profilePackages)
+  for (const manifest of manifests) {
+    for (const name of Object.keys(manifest.dependencies ?? {})) {
+      if (name.startsWith('@deepseek-ai/') && !allowed.has(name)) {
+        throw new Error(`${manifest.name} directly installs shared host package ${name}`)
+      }
+    }
+  }
+}
 
 /** Validate exact packed files and hashes, including the generated manifest. */
 export async function verifyConductorResources(directory: string, sourceRoot = repository): Promise<void> {
@@ -50,8 +77,16 @@ export async function verifyConductorPack(): Promise<void> {
     if (pack === undefined) throw new Error('npm pack produced no Conductor tarball')
     await execa('tar', ['-xzf', join(temporary, pack.filename), '-C', temporary])
     for (const path of ['lib/index.js', 'lib/invariant.js', 'cordis.patch.yml']) await readFile(join(temporary, 'package', path))
+    const manifestPaths = [
+      join(temporary, 'package/package.json'),
+      ...['conductor', 'conductor-presets', 'tool-conductor']
+        .map(name => join(repository, 'packages/conductor', name, 'package.json')),
+    ]
+    const manifests = await Promise.all(manifestPaths.map(async path =>
+      JSON.parse(await readFile(path, 'utf8')) as DependencyManifest))
+    verifyConductorProfileDependencies(manifests)
     await verifyConductorResources(join(temporary, 'package/presets'))
-    console.log('verify-conductor-pack: 29 preset files and manifest match canonical SHA-256 hashes')
+    console.log('verify-conductor-pack: profile dependencies and 29 preset files match canonical resources')
   } finally {
     await rm(temporary, { recursive: true, force: true })
   }

@@ -4,7 +4,31 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
 import { CONDUCTOR_ASSETS, syncConductorSkills } from '../scripts/prepare-assets.ts'
-import { verifyConductorResources } from '../scripts/verify-pack.ts'
+import { verifyConductorProfileDependencies, verifyConductorResources } from '../scripts/verify-pack.ts'
+
+it('rejects a shared host package as a direct profile dependency', () => {
+  const host = {
+    name: '@deepseek-ai/dsh-conductor-host-rc7',
+    dependencies: {
+      '@deepseek-ai/dsh-conductor': '0.1.0-rc.7',
+      '@deepseek-ai/dsh-conductor-presets': '0.1.0-rc.7',
+      '@deepseek-ai/dsh-tool-conductor': '0.1.0-rc.7',
+    },
+  }
+  verifyConductorProfileDependencies([host])
+  expect(() => {
+    verifyConductorProfileDependencies([{
+      ...host,
+      dependencies: { ...host.dependencies, '@deepseek-ai/dsh-scope': '0.1.0-rc.7' },
+    }])
+  }).toThrow('must directly install exactly the three Conductor profile packages')
+  expect(() => {
+    verifyConductorProfileDependencies([host, {
+      name: '@deepseek-ai/dsh-conductor-presets',
+      dependencies: { '@deepseek-ai/dsh-scope': '0.1.0-rc.7' },
+    }])
+  }).toThrow('directly installs shared host package')
+})
 
 it('reads only 27 literal sources, excluding synthetic private data and unlisted roles', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'conductor-allowlist-'))
