@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-12-06-conductor-atomic-council-advice-receipts.md
-2026-12-06-conductor-atomic-council-advice-receipts.md: b1193b14d75108ba3ad52ff9347e4524bf500690
-2026-12-06-conductor-atomic-council-advice-receipts.zh.md: 0e2c4afa282753cb89cca31ae647ac095d082d39
+2026-12-06-conductor-atomic-council-advice-receipts.md: 58b2ac55dfc7258fb95e93adf7cff723272d3a57
+2026-12-06-conductor-atomic-council-advice-receipts.zh.md: 0c9f477b6e12a3f0fbc5f5b2759c52c503f6bb2c

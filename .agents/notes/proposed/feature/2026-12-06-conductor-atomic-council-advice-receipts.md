@@ -16,6 +16,8 @@ Add a typed, internal Conductor operation that accepts validated advice data and
 
 Council remains an advisory subcall at an explicitly selected stage. Conductor retains every gate decision and next-stage decision. Advice grants no filesystem, command or implementation authority, consumes no owner continuation, and never constitutes Gate C, GO or closeout. Analysis remains read-only. This design does not change the active host or the three-operation adapter in #119; its T/F/R HOLD remains separate.
 
+<a id="council-source-baseline"></a>
+
 ### Ownership and source baseline
 
 CustomAgents owns the advice payload specification, Council call semantics and ordered participant provenance. Harness owns actual session/run/controller binding, approved participant mandate, native stage and attempt mapping, persistence, readback and model input. There is one authoritative Conductor record; no CustomAgents receipt ledger is introduced.
@@ -41,6 +43,8 @@ Neither `ownerRevision` nor `SessionPersistenceRevision` substitutes for this co
 `workflowPin` is a versioned digest of the host-selected Conductor implementation, preset assets and resolved policy/configuration used for the call. Its manifest explicitly lists these inputs; a Git commit, `sourceBaseline`, profile version or record version alone is insufficient. The Council pin remains separate. Resume requires the recorded pins; mismatch parks the integration for owner review without automatic repinning or Council rerun.
 
 The host computes `callId` from a versioned, unambiguous encoding of parent scope, Council pin, ordered participants, approving decision and policy version, agreeing with the CustomAgents call specification. Each component is UTF-8 encoded with an unsigned 32-bit big-endian byte-length prefix and an explicit domain/version prefix. A call ID is an identity digest, not a signature. Native scope mapping and this encoding require a reviewed cross-repository vector before implementation can claim compatibility with the synthetic fixture.
+
+<a id="council-advice-bytes"></a>
 
 ### Exact advice bytes and receipt data
 
@@ -88,6 +92,8 @@ Do not independently allocate v6. Shared schema coordination follows [PR #109](h
 Proposed required-on-read session events are `conductor/advice-call-authorized`, `conductor/advice-received` and `conductor/advice-input-consumed`, with typed decoders, transport and replay projections. Each mutation atomically stores its facts and matching Conductor checkpoint. A committed receipt is authoritative for deduplication; no mutable Python `_received` flag participates. Old readers reject these events; none is marked ignorable. Regenerate `KNOWN_SESSION_EVENT_TYPES` through `gen-persistence-catalog`, verify it through `verify-persistence-catalog`, and update both SDK expected outputs during implementation. SQLite structural changes require the provider's monotonic schema version; new event types alone do not change session envelope format 0.
 
 Receipt acceptance is not model delivery. A Conductor-scoped host hook revalidates the live scope and mandate, then atomically logs the single input-consumption marker for that receipt before exposing advice. The advice text, exact scope and provenance presented to the model must be reconstructable from those logged events; no unlogged return value or synthetic owner message is injected. Replay reconstructs the same input without consuming twice. An existing consumption marker cannot schedule a second continuation; uncertain dispatch remains parked under the driver's recovery rules. No general agent-loop change is part of this design.
+
+<a id="council-p1a-contract"></a>
 
 ### P1-A contract addendum
 
@@ -169,6 +175,8 @@ Validation errors are typed `invalid_input`, `scope_mismatch`, `content_conflict
 
 If the parent gate/attempt moves while a commit is unresolved, current-scope readback returns `stale_scope` without exposing historical advice. That does not prove receipt absence or cancel the unresolved reservation. `absent_final` requires authoritative settlement of the original transaction and pending writes, plus a still-authorized read for that scope. Neither outcome permits redispatch. Historical receipt/existence inspection requires a separate, explicit host audit mandate; this is not supplied by the frozen fixture's live-scope readback or by this appendix. An authorized historical audit may settle the committed fact without delivering advice to the moved parent. Without that facility, keep the uncertainty parked for explicit owner disposition.
 
+<a id="council-config-bounds"></a>
+
 #### Proposed Config bounds and shared schema impact
 
 These are proposed defaults/ranges for review, not installed configuration or permission to enable Council. All quantities are validated integers; byte counts are uncompressed UTF-8/serialized bytes. The field names below remain schema proposals for #109.
@@ -188,6 +196,66 @@ Every applicable count and byte bound applies simultaneously. For the same quant
 Schema-impact review must account for the new logical generation/attempt identity, exact pin/approval/request provenance, approved calls, pending reservations, receipts/digests/raw bytes and consumption markers. Proposed required events and checkpoints must reconstruct one aggregate without a CA ledger. Council authorizations/receipts are distinct from #109's per-actual-model-attempt reservations and usage settlement; this appendix neither coalesces nor marks those as consumed, nor changes conservative handling of unknown model usage. Exact byte/count accounting, required-on-read decoders, catalog/SDK projections, storage revisions and provider support remain future implementation acceptance work. No current v5 parser, event catalog, SDK output, store or active host is changed here.
 
 P1-A stops at owner/Claude review of this EN/ZH/pairing update, with CustomAgents payload/call review and #109 schema-coordination review. It does not satisfy G0, allocate a number, authorize tests or open a production path. Phase 1 code remains blocked until its separately approved schema/version prerequisites are met.
+
+### P1-B compatibility and schema-impact addendum
+
+P1-B records the compatibility questions left by [P1-A](#council-p1a-contract) against merged documentation at `7e23829ff1d87c43aec35bb299d1a4dc2576171f`. It is a pre-G0 document review, not a payload-schema definition, implemented field mapping or compatibility certification. The frozen CustomAgents fixture and Harness source review identified under [Ownership and source baseline](#council-source-baseline) remain evidence of their stated scopes only. This addendum neither revalidates current runtime code nor promotes the synthetic fixture into a native provider.
+
+#### Evidence and ownership register
+
+The following register separates an established responsibility from the evidence still required to implement it. A reference to the frozen fixture manifest does not identify a schema-valid raw advice document. No exact accepted schema artifact, its digest or a matching positive payload byte sequence is established by P1-A. Those references remain open; the framing-only JSON objects cannot fill them. Selecting a schema requires CustomAgents and Harness review, not a permissive schema invented by this addendum.
+
+| Data or operation | Input owner | Harness validation and meaning | Evidence still required |
+| --- | --- | --- | --- |
+| `runId`, `ownerSessionId`, `controllerId` | Trusted Harness context, not the Council request. | Resolve the real session/run/controller relationship and current submission/read authority before disclosing existence or content. | Exact native identity source, registration lifetime and recovery mapping. The names alone prove no binding. |
+| `stage`, `gate` | Conductor's committed parent state. | Admit only the selected running, available stage with an approved native A–G gate. | Source-bound native mapping and the complete set of parent writers that can change eligibility. A Council stage name is not that mapping. |
+| `eligibilityGeneration`, `stageAttemptId`, `attemptOrdinal`, `gateReworkCount` | Proposed Conductor-owned records. | Apply P1-A's generation and attempt rules; do not substitute `ownerRevision`, persistence revision or child-event count. | Future schema representation and atomic update rules. These fields are proposals, not demonstrated current-v5 members or fixture-field aliases. |
+| `workflowPin` | Harness retains and selects the implementation/preset/resolved-policy manifest. | Derive the pin from the exact declared manifest bytes; reject mismatch without repinning. | Versioned manifest schema, retained bytes and a reviewed mapping to the selected runtime inputs. No deployed-process identity is established here. |
+| Council pin and ordered participant/profile references | CustomAgents supplies provenance; Harness owns the approved selection. | Validate exact ordered identity/profile pairs against the host mandate; source hashes cannot authorize themselves. | Exact CA representation, duplicate-participant rules and correspondence to host-approved participant records. |
+| Approval, policy, material-access and call-input references | Trusted Harness decision records. | Bind the bounded request and permitted material to this call; a caller cannot issue or broaden approval. | Retained record schemas, exact bytes and authority/revocation mapping for the P1-A digest fields. |
+| Advice schema and synthesis fields | CustomAgents owns the payload specification and advisory meaning; both sides review compatibility. | Pin the accepted schema and validate complete synthesis, provenance and call binding without treating advice as a gate decision. | Exact schema artifact/version/digest and a schema-valid positive raw payload; field names and types remain unresolved until that reference is accepted. |
+| Raw advice and `adviceDigest` | CustomAgents supplies immutable advice bytes; Harness owns raw-input validation and digest derivation. | Validate and retain the same byte sequence under the pinned schema and P1-A framing. | A supported data path preserving the original bytes, plus shared vectors. A parsed map is insufficient. |
+| `callId` | Harness derives it from its approved records; CA may echo it. | Compare with the host-owned approved call; an echo grants no authority. | Cross-repository sign-off on P1-A's candidate ordering/types/lengths and its difference from the frozen fixture's call identity. No implicit reuse is accepted. |
+| Call quota, receipt slot and byte reservations | Conductor's authoritative aggregate. | Atomically reserve before dispatch, retain uncertain reservations and convert a slot on receipt commit without double counting. | Shared encoding/caps and a provider operation ordering every affected parent writer. CA supplies no second ledger. |
+| Receipt and logged input consumption | Harness owns commit, authorized readback and logged model input. | Return only durable receipts and expose advice once through the declared logged host path after revalidation. | Native receipt/event fields, required-on-read projections, provider commit/readback and consumption fencing. A Python callable or in-memory flag proves none of them. |
+
+Under the proposed contract, CustomAgents must validate the advice it produces against the agreed schema and preserve the original serialized bytes. That producer check does not replace Harness validation at the raw-input parser or establish host authority. Harness checks the byte limit before parsing and applies the rejection rules in [Exact advice bytes and receipt data](#council-advice-bytes). Rejected bytes produce no accepted advice digest, receipt or model input. A parse/serialize round trip cannot recover duplicate keys, original Unicode representation or whitespace already lost upstream.
+
+Transport must carry data, never executable callbacks. A proposed byte container must specify byte length, encoding and any decoding limits before compatibility can be accepted; this addendum selects no new transport or container. If the receiver sees only a map, or cannot establish that the validated and retained bytes are the original submitted sequence, reject that integration path as unsupported. Do not silently normalize, reconstruct or fall back. Reformatting advice requires a new compatible proposal and mandate; it must not replace the first bytes under the existing call ID or trigger redispatch.
+
+#### Capacity review submitted to #109
+
+The proposed Config defaults/ranges remain solely in [P1-A's Config table](#council-config-bounds). P1-B does not change them or adopt numeric shared caps from [draft PR #109](https://github.com/Biyocon/biyocon-harness/pull/109). A verified source section, exact shared values and the stored-byte representation are open inputs to that review. The schema coordinator's known scope includes G0 provider feasibility, the combined claims/routing/budget review, reservation for every actual model attempt, idempotent usage settlement and conservative treatment of unknown usage. None is satisfied by this document.
+
+| Quantity | Reservation and retained cost to include | Shared review question |
+| --- | --- | --- |
+| Calls per logical scope | Retained approved-call records, including cancelled/uncertain calls; readback is not a new call. | Preserve P1-A's charge and scope identity across rework/restart; do not reset from an owner/storage revision. |
+| Receipt capacity | Committed receipts plus outstanding receipt-slot reservations; authorization and slot reservation are one mutation. | Prove admission of the last available slot is serialized against all competing authorizations. |
+| Council retained/reserved bytes | Exact advice, plans, mandates/pin references, reservations, receipts, consumption markers and protected reconciliation/terminal metadata. | Declare disjoint accounting categories and the stored encoding; conversion from reservation to retained data must neither double count nor leave uncharged bytes. |
+| Shared ledger/checkpoint | All Council contributions plus every other feature's retained/reserved contribution, duplicated fields/envelopes and worst-case byte expansion. | Fit every applicable shared limit atomically; a raw-payload limit does not bound its encoded stored representation. |
+| Cumulative session log | All persisted event batches, repeated checkpoints and eventual reconciliation/terminal records. | Reserve a demonstrable upper bound before dispatch or reject unsupported/unrepresentable admission; repeated full checkpoints need their own cumulative accounting. |
+| Actual model-attempt budget | #109's separate reservations and settlement for each actual model attempt, including applicable retries/adapters. | Council call/receipt accounting cannot consume, settle, refund or substitute for this budget, or add an exemption to it. |
+
+Apply each limit in its own unit; the smaller ceiling rule applies only to the same quantity. For receipt counts, committed receipts plus outstanding slots must remain within the configured cap. Byte admission must simultaneously respect Council, shared-ledger, checkpoint and cumulative-log limits at their declared encodings, with protected reconciliation capacity remaining available. No concrete fit, arithmetic result or provider support is claimed here. Changing a Config limit grants no runtime access. Timeouts, cancellation or a different call ID cannot erase uncertain effects, refund call quota or permit another dispatch.
+
+#### Joint vector and acceptance register
+
+These entries specify evidence to obtain under a later explicit order; they are not computed vectors or executed tests. The schema-valid positive payload remains open. Review must bind each entry to exact source/schema revisions, immutable input bytes, authoritative host context, expected typed outcome and any expected retained/unchanged state. Independently agreed call/advice digest outputs must identify their framing and version without allocating a record version.
+
+| Entry | Required positive and negative evidence | Owner and current gap |
+| --- | --- | --- |
+| B1: payload/schema | One complete schema-valid synthesis with exact original bytes, schema digest, provenance and approved-call binding; missing/unknown fields and invalid synthesis are rejected. | CA proposes the exact artifact and field semantics; Harness reviews its parser and binding. Exact schema/payload reference is open. |
+| B2: call identity | Full native-scope vector with ordered participants and P1-A's flattened attempt fields; wrong order/count, noncanonical scalar or changed mandate is rejected. | Joint CA/Harness compatibility review; the frozen fixture's identity is not assumed equivalent. SHA results and native representation remain open. |
+| B3: original bytes | Accepted exact bytes preserve their digest; semantically similar reserialization under the same call ID conflicts. Invalid UTF-8, duplicate keys, non-finite numbers and invalid Unicode are rejected before acceptance. | CA documents production serialization; Harness documents raw parser/transport entry. Neither an object fixture nor reserialized output proves original-byte handling. |
+| B4: authority/scope | The authorized current call binds run/session/controller, pins and participants; foreign, revoked, reworked or changed-generation input is rejected without disclosing protected receipt content. | Harness owns native identity and authority proof. CA's synthetic scope checks are insufficient evidence of this binding. |
+| B5: commit/readback | Same ID/digest returns only authorized readback; changed digest conflicts. Unknown commit stays parked. Scope movement yields `stale_scope`, not `absent_final` or redispatch permission; historical fact inspection requires separate audit authority. | Harness owns durable settlement/readback and current access checks. No historical-audit operation is implemented or authorized here. |
+| B6: count/byte admission | The last slot cannot be authorized twice; all retained/reserved stored bytes and reconciliation space fit the applicable caps; uncertain effects retain their reservations. | Harness and #109 own shared schema/accounting. Exact encoding, shared cap references and independently reviewed size bounds are open. |
+| B7: ordering/recovery | Advice, rework, gate advance, mandate changes and cancellation share one authoritative commit order; restart/lost reply never loses receipts or dispatches again. | Harness persistence owners supply provider and writer-fencing evidence, including the multi-process prerequisite. The synthetic SQLite fixture is not native-provider acceptance. |
+| B8: model-visible input | Receipt acceptance alone adds no model input or gate authority; one separately authorized, committed/logged consumption reconstructs the exact allowed input and provenance. | Harness owns required events, catalog/SDK projections and the declared host path. No new event, SDK output or runtime wiring is created by P1-B. |
+
+Document review can confirm ownership, locate existing immutable artifacts and record a justified mapping or an explicit gap. It cannot establish native parser behavior, size arithmetic, concurrency, restart, provider feasibility or deployed enforcement. Missing evidence stays open rather than being replaced with guessed fields, hashes, sample JSON or presumed provider capabilities.
+
+P1-B stops for owner/Claude review with scoped CA compatibility and #109 schema-impact review. #109 retains G0 provider feasibility, one combined schema review and the owner's version/layout decision. Before phase 1 code, resolve the native/payload compatibility prerequisites and obtain a jointly allocated numeric version against merged master under a separate implementation order. This addendum allocates no version, freezes no format, authorizes no vector/size calculations or runtime tests/probes and changes no schema, ledger, event, SDK, host or model behavior. #57 integration and #119 T/F/R remain HOLD.
 
 ### Implementation phases
 
