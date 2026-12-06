@@ -100,6 +100,10 @@ DEEPSEEK_BASE_URL=https://... # optional
 
 ### Git 集成
 
+#### worktree 位置与启动顺序
+
+开始另一项任务之前，先检查现有 worktree，并完成其中正在进行的工作，包括待评审的工作。Git 状态干净并不代表工作已完成。所有新 worktree 只能建在 `C:\Users\Biyocon\worktrees` 下；现有 worktree 应保留，直到另行决定如何处理。[worktree 启动顺序决策](../.agents/notes/implemented/process/2026-11-15-worktree-location-and-start-order.md)记录了此规则。
+
 #### 仓库远程与上游同步
 
 `deepseek-ai/deepseek-harness` 是只读抓取上游。推送必须使用指向 `Biyocon/biyocon-harness` 的具名远程；拉取请求的 base 和 head 必须都属于该仓库。pre-push 目标守卫会在 typecheck 开始前拒绝上游、其他仓库、含糊位置和直接 URL 推送。不得使用 `--no-verify` 绕过守卫。请编辑 `AGENTS.md`，不要单独编辑作为其符号链接的 `CLAUDE.md`。[仅允许向 fork 推送 Agent Note](../.agents/notes/implemented/process/2026-10-18-fork-only-push-destination.md)记录了决策依据和允许的传输方式。

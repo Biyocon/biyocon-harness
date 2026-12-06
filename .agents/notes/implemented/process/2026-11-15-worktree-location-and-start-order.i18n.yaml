@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-11-15-worktree-location-and-start-order.md
+2026-11-15-worktree-location-and-start-order.md: bb613f531806250b0ae1f31328135e8ffebd5673
+2026-11-15-worktree-location-and-start-order.zh.md: 129e91d240b5b17b5c722f2a0e08d562afbd3c92

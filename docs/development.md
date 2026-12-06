@@ -100,6 +100,10 @@ DEEPSEEK_BASE_URL=https://... # optional
 
 ### Git integrations
 
+#### Worktree location and start order
+
+Before starting another task, inspect existing worktrees and finish the work already in progress there, including any pending review. A clean Git status does not establish completion. Create every new worktree only under `C:\Users\Biyocon\worktrees`; keep existing worktrees until their disposition is decided separately. The [worktree start-order decision](../.agents/notes/implemented/process/2026-11-15-worktree-location-and-start-order.md) records this rule.
+
 #### Repository remotes and upstream sync
 
 `deepseek-ai/deepseek-harness` is the fetch-only upstream. Pushes must use a named remote that targets `Biyocon/biyocon-harness`; pull-request bases and heads must both belong to that repository. The pre-push destination guard rejects upstream, other repositories, ambiguous locations, and direct URL pushes before typecheck starts. Do not bypass the guard with `--no-verify`. Edit `AGENTS.md`, not `CLAUDE.md`, because the latter is its symlink. The [fork-only destination Agent Note](../.agents/notes/implemented/process/2026-10-18-fork-only-push-destination.md) owns the rationale and accepted transports.
