@@ -647,7 +647,8 @@ export class SessionManager {
   /**
    * Mux frame entry: sessionId-bearing frames go only to instantiated sessions
    * (no lazy build; non-pending frames for uninstantiated sessions drop —
-   * history backfills them on open).
+   * history backfills them on open). A known direct child's `subagent`
+   * projection schedules a debounced refresh for its selected or open parent.
    * @param envelope - the frame with its wire rpcId.
    */
   handleMuxEnvelope(envelope: RpcRequest<MuxFrame>): void {
@@ -669,6 +670,14 @@ export class SessionManager {
       // synchronous markDirty keeps the list snapshot same-tick fresh (the
       // store's own any-key channel is microtask-batched).
       this.projectionStore(frame.sessionId).apply(frame.key, frame.value, frame.seq)
+      if (frame.key === 'subagent') {
+        const child = this.summaries.find(summary => summary.sessionId === frame.sessionId)
+        if (child?.origin === 'subagent' && child.parentSessionId !== undefined
+          && (this.selected === child.parentSessionId || this.openCatalogs.has(child.parentSessionId))) {
+          // Creation can publish before the descriptor makes this child enumerable.
+          this.scheduleCatalogRefresh(child.parentSessionId)
+        }
+      }
       this.notifier.markDirty()
       return
     }
