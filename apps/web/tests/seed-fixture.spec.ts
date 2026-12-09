@@ -40,6 +40,15 @@ describe('web seed fixture paths', () => {
     expect(JSON.parse(realizeSeedFixture({ workspaceCwd: '/tmp/test' }, fixture, id))).toEqual({ type: 'session', id })
   })
 
+  it('preserves literal fixture tokens in supplied values across repeated realization', () => {
+    const id = 'synthetic-{{cwd}}-{{sessionId}}'
+    const workspaceCwd = '/tmp/{{sessionId}}'
+    const fixture = '{"type":"session","id":"{{sessionId}}","cwd":"{{cwd}}"}\n'
+    const realized = realizeSeedFixture({ workspaceCwd }, fixture, id)
+    expect(JSON.parse(realized)).toEqual({ type: 'session', id, cwd: workspaceCwd })
+    expect(realizeSeedFixture({ workspaceCwd }, realized, id)).toBe(realized)
+  })
+
   it('rejects malformed header JSON rather than repairing it', () => {
     expect(() => realizeSeedFixture({ workspaceCwd: '/tmp/test' }, '{invalid}\n', 'synthetic')).toThrow(SyntaxError)
   })
