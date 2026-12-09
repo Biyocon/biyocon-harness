@@ -28,9 +28,7 @@
 
 ### 工具关联段
 
-`PromptSection.requiresTools` 将段与非空、唯一的已注册能力名称列表关联。组装先解析作用域遮蔽，再验证全部前置条件；仅当所有能力可见时保留该段，省略段绝不求值其文本提供方。空白、重复或未注册名称会拒绝组装。没有此元数据的段保持原有行为。
-
-`ToolProviderResult.capabilities` 分别提供已知和可见能力名称。因此，即使 wire 仅公开 `run_code`，经 Code Mode 可调用的能力仍保留指引。省略此字段时，能力名称由 `knownNames` 和可见 schema 推导。筛选发生在协作式组装 waterfall 之前，返回结果中的隐藏注册段也会被移除。监听器保留对未关联内容的控制权。
+`PromptSection.requiresTools` 将指引与调用作用域中可见的能力关联。提供方分别报告已知和可见能力，因此即使 Code Mode 隐藏了各工具的 wire schema，仍可保留可调用工具的指引。无效的前置条件会使组装失败。注册与筛选规则见[提示词段](../../../docs/subsystems/system-prompt.md#prompt-sections)。
 
 <a id="live-events"></a>
 

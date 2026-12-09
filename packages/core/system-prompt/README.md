@@ -26,9 +26,7 @@ System prompt assembly registry. Plugins contribute ordered sections, tool schem
 
 ### Tool-associated sections
 
-`PromptSection.requiresTools` associates a section with a non-empty list of unique registered capability names. Assembly resolves scoped shadowing and validates every prerequisite; it retains the section only when all capabilities are visible, without evaluating an omitted text provider. Blank, duplicate or unregistered names reject assembly. Sections without this metadata retain their behavior.
-
-`ToolProviderResult.capabilities` supplies known and visible capability names separately, retaining guidance for Code Mode capabilities even when wire schemas expose only `run_code`. When omitted, names derive from `knownNames` and visible schemas. Filtering precedes the cooperative assembly waterfall, and hidden registered sections are also removed from its result. Listeners retain authority over unassociated content.
+`PromptSection.requiresTools` ties guidance to capabilities visible in the calling scope. Providers report known and visible capabilities separately, so Code Mode can retain guidance for callable tools even when their individual wire schemas are hidden. Invalid prerequisites reject assembly. See [prompt sections](../../../docs/subsystems/system-prompt.md#prompt-sections) for the registration and filtering rules.
 
 ### Live events
 
