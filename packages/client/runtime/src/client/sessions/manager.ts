@@ -647,7 +647,8 @@ export class SessionManager {
   /**
    * Mux frame entry: sessionId-bearing frames go only to instantiated sessions
    * (no lazy build; non-pending frames for uninstantiated sessions drop —
-   * history backfills them on open).
+   * history backfills them on open). A known direct child's `subagent`
+   * projection schedules a debounced refresh for its selected or open parent.
    * @param envelope - the frame with its wire rpcId.
    */
   handleMuxEnvelope(envelope: RpcRequest<MuxFrame>): void {
