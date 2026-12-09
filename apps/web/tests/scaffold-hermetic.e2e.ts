@@ -10,13 +10,13 @@ import type {} from '@deepseek-ai/dsh-agent-presets'
 import { launchWebScaffold, type WebScaffold } from './scaffold.ts'
 
 it('confines preset instructions to the synthetic workspace while retaining project instructions', async () => {
-  const ambient = await mkdtemp(join(tmpdir(), 'dsh-web-ambient-instructions-'))
-  await mkdir(join(ambient, '.git'))
-  await writeFile(join(ambient, 'AGENTS.md'), 'SYNTHETIC_ANCESTOR_MUST_NOT_ENTER_MODEL')
   const originalTemp = { TEMP: process.env.TEMP, TMP: process.env.TMP, TMPDIR: process.env.TMPDIR }
-  Object.assign(process.env, { TEMP: ambient, TMP: ambient, TMPDIR: ambient })
+  const ambient = await mkdtemp(join(tmpdir(), 'dsh-web-ambient-instructions-'))
   let scaffold: WebScaffold | undefined
   try {
+    await mkdir(join(ambient, '.git'))
+    await writeFile(join(ambient, 'AGENTS.md'), 'SYNTHETIC_ANCESTOR_MUST_NOT_ENTER_MODEL')
+    Object.assign(process.env, { TEMP: ambient, TMP: ambient, TMPDIR: ambient })
     scaffold = await launchWebScaffold({
       replayFixture: fileURLToPath(new URL('./snapshots/minimal-preset/session.jsonl', import.meta.url)),
     })
@@ -64,24 +64,23 @@ Ambient host state.
 }
 
 it('isolates replay skill discovery from every ambient host root', async () => {
-  const ambient = await mkdtemp(join(tmpdir(), 'dsh-web-ambient-skills-'))
-  const dshHome = join(ambient, 'dsh-home')
-  const agentsHome = join(ambient, 'agents-home')
-  const bundled = join(ambient, 'bundled')
-  await Promise.all([
-    writeSkill(join(dshHome, 'skills'), 'ambient-dsh'),
-    writeSkill(join(agentsHome, 'skills'), 'ambient-agents'),
-    writeSkill(bundled, 'ambient-bundled'),
-  ])
-
   const originalDshHome = process.env.DSH_HOME
   const originalAgentsHome = process.env.DSH_AGENTS_HOME
   const originalBundled = process.env.DSH_BUNDLED_SKILL_DIR
-  process.env.DSH_HOME = dshHome
-  process.env.DSH_AGENTS_HOME = agentsHome
-  process.env.DSH_BUNDLED_SKILL_DIR = bundled
+  const ambient = await mkdtemp(join(tmpdir(), 'dsh-web-ambient-skills-'))
   let scaffold: WebScaffold | undefined
   try {
+    const dshHome = join(ambient, 'dsh-home')
+    const agentsHome = join(ambient, 'agents-home')
+    const bundled = join(ambient, 'bundled')
+    await Promise.all([
+      writeSkill(join(dshHome, 'skills'), 'ambient-dsh'),
+      writeSkill(join(agentsHome, 'skills'), 'ambient-agents'),
+      writeSkill(bundled, 'ambient-bundled'),
+    ])
+    process.env.DSH_HOME = dshHome
+    process.env.DSH_AGENTS_HOME = agentsHome
+    process.env.DSH_BUNDLED_SKILL_DIR = bundled
     scaffold = await launchWebScaffold()
     const ctx = scaffold.ctx
     // Local skill discovery belongs to the agent's preset LAYER of the host
