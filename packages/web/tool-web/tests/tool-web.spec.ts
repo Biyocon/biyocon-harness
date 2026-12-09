@@ -442,6 +442,23 @@ describe('web_fetch presentation meta and result view', () => {
 })
 
 describe('tool-web registration', () => {
+  it('keeps every prompt-change assembly valid during tool registration', async () => {
+    const ctx = new Context()
+    await ctx.plugin(SystemPrompt)
+    await ctx.plugin(ToolRuntime)
+    await ctx.plugin(WebRuntime, {})
+    const assemblies: Array<ReturnType<typeof ctx.systemPrompt.assemble>> = []
+    ctx.on('system-prompt/change', () => { assemblies.push(ctx.systemPrompt.assemble()) })
+    try {
+      await ctx.plugin(ToolWeb, {})
+      expect(assemblies.length).toBeGreaterThan(0)
+      await expect(Promise.all(assemblies)).resolves.toBeDefined()
+    } finally {
+      await ctx.fiber.dispose()
+      await expect(Promise.all(assemblies)).resolves.toBeDefined()
+    }
+  })
+
   it.each([
     { label: 'search only', deny: ['web_fetch'], search: true, fetch: false },
     { label: 'fetch only', deny: ['web_search'], search: false, fetch: true },
