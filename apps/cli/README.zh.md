@@ -15,6 +15,8 @@
 
 运行命令时所在的目录将作为默认 workspace 根目录。`web` 和 `headless` profile 在首次使用时会从随附模板自动初始化；其他任何 profile 都必须通过 `dsh plugin` 创建。
 
+受信任的单次运行启动器可以为已预置的 profile 设置 `DSH_PROFILE_BOOT_MODE=prepared-read-only`。CLI 要求模块回退链接已就绪、适用的组合包迁移已完成，并使用随包提供的空 `cordis.yml`。准备状态无效时拒绝启动，并禁用配置回写和热重载。进程的文件系统权限由启动器负责。
+
 ## 应用参数
 
 启动器只解析自身的 flag，并将其后的所有内容交给已启动的 profile；注入该 profile 的任意应用插件都可以解析这份共享的不可变快照（[`dsh-cmdline`](../../packages/boot/cmdline/README.md)）。因此，启动器的 flag 必须写在最前面；启动器无法识别的第一个 token 标志着应用参数的开始：

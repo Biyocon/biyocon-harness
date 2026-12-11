@@ -11,7 +11,7 @@
  * @module @deepseek-ai/dsh/profile-boot
  */
 
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { FiberState, type Context } from '@deepseek-ai/cordis'
@@ -27,6 +27,7 @@ import {
   loadOverlayPatches,
   loadProfile,
   PROFILE_PATCH_FILENAME,
+  validateProfilesModuleFallback,
   watchUserPatches,
   type Profile,
 } from '@deepseek-ai/dsh-app-boot'
@@ -94,17 +95,28 @@ export function resolveTelemetryPatch(disabledEnv: string | undefined, hasRow: b
  * on the same file, so both compose over the identical base).
  * @param name - the profile name.
  * @param userLayer - `false` skips parsing `cordis.patch.yml` (the default dump).
+ * @param preparedReadOnly - validate pre-provisioned module links and the
+ * exact empty root configuration without modifying the profile.
  * @returns the loaded profile.
  */
-export function prepareProfile(name: string, userLayer = true): Profile {
-  healProfilesModuleFallback(INSTALL_ANCHOR)
+export function prepareProfile(name: string, userLayer = true, preparedReadOnly = false): Profile {
+  if (preparedReadOnly) validateProfilesModuleFallback(INSTALL_ANCHOR)
+  else healProfilesModuleFallback(INSTALL_ANCHOR)
   const profile = loadProfile(NAME, name, INSTALL_ANCHOR, undefined, {
     userLayer,
+    preparedReadOnly,
     ...(name === 'web' ? { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-conductor-host-rc7', '@deepseek-ai/dsh-web-app'] } : {}),
     ...(name === 'headless' ? { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-conductor-host-rc7', '@deepseek-ai/dsh-headless'] } : {}),
     migrations: [{ id: 'conductor-host-rc7', after: '@deepseek-ai/dsh-base', bundle: '@deepseek-ai/dsh-conductor-host-rc7' }],
   })
-  writeFileSync(join(profile.dir, PROFILE_ROOT_FILENAME), PROFILE_ROOT_CONFIG)
+  const rootConfig = join(profile.dir, PROFILE_ROOT_FILENAME)
+  if (preparedReadOnly) {
+    if (readFileSync(rootConfig, 'utf8') !== PROFILE_ROOT_CONFIG) {
+      throw new Error(`dsh: prepared profile has unexpected root config: ${rootConfig}`)
+    }
+  } else {
+    writeFileSync(rootConfig, PROFILE_ROOT_CONFIG)
+  }
   return profile
 }
 
@@ -143,13 +155,15 @@ function allPatches(composed: ComposedProfile): PatchOptions[] {
  * then the telemetry switch.
  * @param name - the profile name.
  * @param patchFiles - `--patch` overlay paths, in argv order.
+ * @param preparedReadOnly - boot a provisioned profile without mutations or live reload.
  * @returns the profile, its patch layers, and the composed row index.
  */
 function composeProfile(
   name: string,
   patchFiles: readonly string[],
+  preparedReadOnly: boolean,
 ): ComposedProfile {
-  const profile = prepareProfile(name)
+  const profile = prepareProfile(name, true, preparedReadOnly)
   const homePatches = loadOptionalPatches(NAME, homePatchPath()) ?? []
   const overlays = patchFiles.flatMap(file => loadOverlayPatches(NAME, resolve(file)))
   const bundlePatches = profile.layers.flatMap(layer => layer.patches)
@@ -158,6 +172,7 @@ function composeProfile(
     if (typeof row.id === 'string') rows.set(row.id, row)
   }
   const composedOverlays = [...overlays]
+  if (preparedReadOnly && rows.has('hmr')) composedOverlays.push({ id: 'hmr', disabled: true })
   composedOverlays.push(...bundleSessionEventPatches(profile.layers, [...rows.values()]))
   // Patch layers cannot grant system trust; only the installation and explicit
   // profile bundles supply those roots.
@@ -194,6 +209,8 @@ export interface RunProfileOptions {
   patchFiles: readonly string[]
   /** The invocation's inner arguments, handed to the tree through `ctx.cmdlineArgs`. */
   args: readonly string[]
+  /** One-shot boot over a prepared, immutable on-disk profile. */
+  preparedReadOnly?: boolean
 }
 
 /**
@@ -219,7 +236,8 @@ function suppressShutdownError(ctx: Context, signal: AbortSignal, error: unknown
  * @returns the settled root context and the shutdown controller.
  */
 export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Context; shutdown: ProcessShutdown }> {
-  const composed = composeProfile(options.profile, options.patchFiles)
+  const preparedReadOnly = options.preparedReadOnly === true
+  const composed = composeProfile(options.profile, options.patchFiles, preparedReadOnly)
   const app: { current?: Context } = {}
   const shutdown = createProcessShutdown(async () => { await app.current?.fiber.dispose() })
   const signalShutdown = new AbortController()
@@ -270,7 +288,7 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
       args: options.args,
       exit: code => void shutdown.shutdown(code),
     })
-  })
+  }, undefined, preparedReadOnly)
   app.current = ctx
   // A surface can dispose the whole tree while boot or this post-boot watcher
   // setup is still in flight — a signal, or a fast one-shot's appExit. Loader
@@ -279,7 +297,8 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
   // landed mid-setup. Watching is unconditional: a one-shot surface exits
   // through its bounded shutdown, which disposes the watchers before the
   // loop drains.
-  if (!signalShutdown.signal.aborted
+  if (!preparedReadOnly
+    && !signalShutdown.signal.aborted
     && ctx.fiber.state === FiberState.ACTIVE
     && ctx.get('loader') !== undefined) {
     try {

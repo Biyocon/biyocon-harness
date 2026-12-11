@@ -723,6 +723,20 @@ describe('boot', () => {
     )
   })
 
+  it('mounts a prepared root without allowing Include write-back', async () => {
+    const configPath = join(tmp(), 'cordis.yml')
+    writeFileSync(configPath, '[]\n')
+    const ctx = await boot(NAME, configPath, [], undefined, undefined, true)
+    try {
+      const include = ctx.loader.resolve('include').subtree
+      expect(include).toBeDefined()
+      expect(() => include!.write()).toThrow('prepared profile cannot persist loader changes')
+      expect(readFileSync(configPath, 'utf8')).toBe('[]\n')
+    } finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
   it('labels a deferred config failure with its row and leaves the source file unchanged', async () => {
     const dir = tmp()
     const configPath = join(dir, 'cordis.yml')

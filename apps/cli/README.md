@@ -15,6 +15,8 @@ The `dsh` command is the product launcher for profiles: ordered stacks of plugin
 
 The invoking directory is the default workspace root. The `web` and `headless` profiles auto-initialize on first use from shipped templates; any other profile must be created through `dsh plugin`.
 
+A trusted one-shot launcher can set `DSH_PROFILE_BOOT_MODE=prepared-read-only` for an already provisioned profile. The CLI requires its module fallback, completed bundle migrations, and the shipped empty `cordis.yml`. It rejects invalid preparation and disables config write-back and live reload. The launcher owns the process's filesystem permissions.
+
 ## App arguments
 
 The launcher parses only its own flags and hands everything after them to the booted profile, where any injected app plugin may parse the shared immutable snapshot ([`dsh-cmdline`](../../packages/boot/cmdline/README.md)). Launcher flags therefore come first, and the first token the launcher does not recognize starts the app's arguments:

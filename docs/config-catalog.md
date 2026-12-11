@@ -1608,6 +1608,12 @@ export interface Config {
    */
   root: string
   /**
+   * On Windows, require a trusted launcher to provision and validate the
+   * storage root and its ancestors. Directory creation then starts at this
+   * root, so Node needs no metadata access to its ancestors. Defaults to false.
+   */
+  windowsRequireExistingRoot?: boolean
+  /**
    * Write runs of consecutive `assistant/chunk` delta events as packed
    * `text-chunks`/`reasoning-chunks`/`tool-call-chunks` rows (lossless,
    * ~60% smaller logs measured on a real session). Defaults to true; false

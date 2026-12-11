@@ -4,7 +4,7 @@
  * empty-root composition, and the installation module-fallback healing.
  */
 
-import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -14,6 +14,7 @@ import {
   composeEntries,
   bundleSessionEventPatches,
   healProfilesModuleFallback,
+  validateProfilesModuleFallback,
   initProfile,
   loadProfile,
   loadOverlayPatches,
@@ -271,6 +272,23 @@ describe('composeEntries', () => {
 })
 
 describe('healProfilesModuleFallback', () => {
+  it('validates a prepared fallback without creating or replacing links', () => {
+    const anchor = stageInstallation({ library: {} })
+    const home = tmp()
+    const fallback = join(home, 'profiles', 'node_modules')
+    expect(() => validateProfilesModuleFallback(anchor, home)).toThrow('dsh-app')
+    expect(() => lstatSync(fallback)).toThrow()
+    healProfilesModuleFallback(anchor, home)
+    expect(() => validateProfilesModuleFallback(anchor, home)).not.toThrow()
+
+    const broken = join(fallback, 'library')
+    unlinkSync(broken)
+    const foreign = tmp()
+    symlinkSync(foreign, broken, 'junction')
+    expect(() => validateProfilesModuleFallback(anchor, home)).toThrow('prepared profile fallback')
+    expect(readlinkSync(broken)).toBe(foreign)
+  })
+
   it('links the app and bundle dependency surface flat under profiles/node_modules', () => {
     const anchor = stageInstallation({
       'bundle-a': { patch: '[]\n', deps: { 'dep-of-a': '0.0.0', 'ghost-dep': '0.0.0' } },
@@ -328,6 +346,24 @@ describe('healProfilesModuleFallback', () => {
     const fallback = join(home, 'profiles', 'node_modules')
     expect(lstatSync(join(fallback, 'dsh-app')).isSymbolicLink()).toBe(true)
   })
+})
+
+it('loads a prepared profile only after its applicable bundle migration is recorded', () => {
+  const anchor = stageInstallation({ base: { patch: '[]\n' }, extracted: { patch: '[]\n' } })
+  const home = tmp()
+  const dir = resolveProfileDir('prepared', home)
+  const options = { preparedReadOnly: true, migrations: [{ id: 'extract', after: 'base', bundle: 'extracted' }] }
+  expect(() => loadProfile('t', 'prepared', anchor, home, options)).toThrow('missing prepared profile manifest')
+  expect(() => lstatSync(dir)).toThrow()
+  initProfile(dir, ['base'])
+  const path = join(dir, 'package.json')
+  const original = readFileSync(path, 'utf8')
+  expect(() => loadProfile('t', 'prepared', anchor, home, options)).toThrow('missing bundle migrations')
+  expect(readFileSync(path, 'utf8')).toBe(original)
+  writeProfileManifest(dir, { dsh: { profile: { bundles: ['base'], appliedBundleMigrations: ['extract'] } } })
+  const prepared = readFileSync(path, 'utf8')
+  expect(loadProfile('t', 'prepared', anchor, home, options).layers.map(layer => layer.packageName)).toEqual(['base'])
+  expect(readFileSync(path, 'utf8')).toBe(prepared)
 })
 
 

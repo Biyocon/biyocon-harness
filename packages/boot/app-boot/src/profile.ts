@@ -241,9 +241,31 @@ function ensureSymlink(link: string, target: string): void {
  * @param home - the Harness home; defaults to {@link resolveDshHome}.
  */
 export function healProfilesModuleFallback(installAnchor: string, home: string = resolveDshHome()): void {
-  const profilesDir = join(home, PROFILES_DIR)
-  const modulesDir = join(profilesDir, 'node_modules')
+  const modulesDir = join(home, PROFILES_DIR, 'node_modules')
   mkdirSync(modulesDir, { recursive: true })
+  for (const [packageName, target] of profileFallbackLinks(installAnchor)) {
+    const link = join(modulesDir, packageName)
+    mkdirSync(dirname(link), { recursive: true })
+    ensureSymlink(link, target)
+  }
+}
+
+/**
+ * Require the exact prepared fallback links without creating or replacing them.
+ * @param installAnchor - absolute path to the installed CLI's package manifest.
+ * @param home - Harness home containing the provisioned fallback directory.
+ */
+export function validateProfilesModuleFallback(installAnchor: string, home: string = resolveDshHome()): void {
+  const modulesDir = join(home, PROFILES_DIR, 'node_modules')
+  for (const [packageName, target] of profileFallbackLinks(installAnchor)) {
+    const link = join(modulesDir, packageName)
+    if (!lstatSync(link).isSymbolicLink() || readlinkSync(link) !== target) {
+      throw new Error(`dsh: prepared profile fallback ${link} must point to ${target}`)
+    }
+  }
+}
+
+function profileFallbackLinks(installAnchor: string): Map<string, string> {
   const appManifest = JSON.parse(readFileSync(installAnchor, 'utf8')) as ProfileManifest
   const links = new Map<string, string>()
   /* v8 ignore next -- a real app manifest always declares its name */
@@ -267,11 +289,7 @@ export function healProfilesModuleFallback(installAnchor: string, home: string =
       queue.push({ anchor: manifestPath, manifest: JSON.parse(readFileSync(manifestPath, 'utf8')) as ProfileManifest })
     }
   }
-  for (const [packageName, target] of links) {
-    const link = join(modulesDir, packageName)
-    mkdirSync(dirname(link), { recursive: true })
-    ensureSymlink(link, target)
-  }
+  return links
 }
 
 /**
@@ -353,13 +371,14 @@ function migrateProfileBundles(dir: string, manifest: ProfileManifest, migration
 }
 
 /** Resolve a declared preset root, refusing absolute paths and package or symlink escapes. */
-function bundlePresetRoot(packageDir: string, declared: unknown): string | undefined {
+function bundlePresetRoot(packageDir: string, declared: unknown, preparedReadOnly: boolean): string | undefined {
   if (declared === undefined) return undefined
   if (typeof declared !== 'string' || declared.length === 0 || isAbsolute(declared)) {
     throw new Error('dsh: dsh.bundle.presetRoot must be a nonempty package-relative directory')
   }
-  const root = realpathSync(resolve(packageDir, declared))
-  const local = relative(realpathSync(packageDir), root)
+  const realpath = preparedReadOnly && process.platform === 'win32' ? realpathSync.native : realpathSync
+  const root = realpath(resolve(packageDir, declared))
+  const local = relative(realpath(packageDir), root)
   if (isAbsolute(local) || local === '..' || local.startsWith('..' + sep) || !statSync(root).isDirectory()) {
     throw new Error('dsh: dsh.bundle.presetRoot must remain inside its installed package')
   }
@@ -429,16 +448,24 @@ export function resolveBundleDir(
  * @param home - the Harness home; defaults to {@link resolveDshHome}.
  * @param options - `userLayer: false` skips reading `cordis.patch.yml`, so a
  * bundles-only consumer (`--dump-default-config`, a recovery diagnostic)
- * cannot fail on a broken user layer.
+ * cannot fail on a broken user layer. `preparedReadOnly` requires an existing
+ * profile with completed migrations and forbids repairs or manifest updates.
  * @returns the loaded profile (empty `patches` when the user layer is skipped).
  */
 export function loadProfile(
   binName: string, name: string, installAnchor: string, home: string = resolveDshHome(),
-  options: { userLayer?: boolean; bundles?: readonly string[]; migrations?: readonly ProfileBundleMigration[] } = {},
+  options: {
+    userLayer?: boolean
+    bundles?: readonly string[]
+    migrations?: readonly ProfileBundleMigration[]
+    preparedReadOnly?: boolean
+  } = {},
 ): Profile {
   const dir = resolveProfileDir(name, home)
+  const prepared = options.preparedReadOnly === true
   if (!existsSync(join(dir, 'package.json'))) {
     const template = options.bundles ?? PROFILE_TEMPLATES[name]
+    if (prepared) throw new Error(`dsh: missing prepared profile manifest: ${join(dir, 'package.json')}`)
     if (template === undefined) {
       throw new Error(
         `${binName}: profile ${JSON.stringify(name)} does not exist; create it with 'dsh plugin --profile ${name} add <package>'`,
@@ -446,8 +473,23 @@ export function loadProfile(
     }
     initProfile(dir, template)
   }
-  const existing = normalizeShippedProfile(name, dir, readProfileManifest(binName, dir))
-  const manifest = migrateProfileBundles(dir, existing, options.migrations ?? [])
+  const input = readProfileManifest(binName, dir)
+  const migrations = options.migrations ?? []
+  if (prepared) {
+    const installed = INSTALLATION_OWNED_PROFILE_TUPLES[name]
+    const profile = input.dsh?.profile
+    const bundles = profile?.bundles
+    if (!Array.isArray(bundles) || !bundles.every(value => typeof value === 'string')
+      || (installed !== undefined && sameBundles(bundles, installed))) {
+      throw new Error(`dsh: prepared profile needs normalization or bundle configuration: ${dir}`)
+    }
+    const applied = profile?.appliedBundleMigrations ?? []
+    if (!Array.isArray(applied) || !applied.every(value => typeof value === 'string')
+      || migrations.some(migration => bundles.includes(migration.after) && !applied.includes(migration.id))) {
+      throw new Error(`dsh: prepared profile has missing bundle migrations: ${dir}`)
+    }
+  }
+  const manifest = prepared ? input : migrateProfileBundles(dir, normalizeShippedProfile(name, dir, input), migrations)
   // A hand-written profile manifest may omit the dsh section entirely.
   const bundles = manifest.dsh?.profile?.bundles ?? []
   const layers = bundles.map((packageName): ProfileLayer => {
@@ -458,7 +500,7 @@ export function loadProfile(
       throw new Error(`${binName}: profile bundle ${JSON.stringify(packageName)} declares no dsh.bundle in its package.json`)
     }
     const patchPath = join(packageDir, declared)
-    const presetRoot = bundlePresetRoot(packageDir, bundleManifest.dsh?.bundle?.presetRoot)
+    const presetRoot = bundlePresetRoot(packageDir, bundleManifest.dsh?.bundle?.presetRoot, prepared)
     const sessionEventTypes = bundleSessionEventTypes(bundleManifest.dsh?.bundle?.sessionEventTypes)
     return {
       packageName, packageDir, patchPath, patches: loadOverlayPatches(binName, patchPath),

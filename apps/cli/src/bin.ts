@@ -29,11 +29,13 @@ const invocation = parseDshArgs(process.argv.slice(2), readVersion())
 switch (invocation.mode) {
   case 'profile': {
     const { runProfile } = await import('./profile-boot.ts')
+    const preparedReadOnly = process.env.DSH_PROFILE_BOOT_MODE === 'prepared-read-only'
     await runProfile({
       environment: loadLayeredEnv('dsh'),
       profile: invocation.profile,
       patchFiles: invocation.patches,
       args: invocation.args,
+      preparedReadOnly,
     })
     break
   }

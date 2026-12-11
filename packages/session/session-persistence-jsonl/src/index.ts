@@ -8,7 +8,7 @@
 
 import { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
-import { readdirSync } from 'node:fs'
+import { lstatSync, readdirSync } from 'node:fs'
 import { open, mkdir, readFile, readdir, realpath, link, rm, stat, truncate } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
@@ -66,6 +66,12 @@ export interface Config {
    * readable directory; an absent root is created on first materialization.
    */
   root: string
+  /**
+   * On Windows, require a trusted launcher to provision and validate the
+   * storage root and its ancestors. Directory creation then starts at this
+   * root, so Node needs no metadata access to its ancestors. Defaults to false.
+   */
+  windowsRequireExistingRoot?: boolean
   /**
    * Write runs of consecutive `assistant/chunk` delta events as packed
    * `text-chunks`/`reasoning-chunks`/`tool-call-chunks` rows (lossless,
@@ -125,6 +131,7 @@ export class JsonlSessionPersistence extends SessionPersistence implements Persi
 
   static Config: z<Config> = z.object({
     root: z.string().required(),
+    windowsRequireExistingRoot: z.boolean().default(false),
     packChunks: z.boolean().default(DEFAULT_PACK_CHUNKS),
     compression: JsonlCompressionSchema,
     preparedSessionCacheSize: z.number().step(1).min(1).default(DEFAULT_PREPARED_SESSION_CACHE_SIZE),
@@ -140,6 +147,7 @@ export class JsonlSessionPersistence extends SessionPersistence implements Persi
   override readonly name = 'session-persistence-jsonl'
 
   private root: string
+  private readonly windowsRequireExistingRoot: boolean
   private packChunks: boolean
   private compression: JsonlCompression
   private coordinator: PersistenceCoordinator<JsonlTornMarker>
@@ -149,6 +157,7 @@ export class JsonlSessionPersistence extends SessionPersistence implements Persi
     super(ctx)
     // Resolve once so later process.cwd() changes cannot split one backend across roots.
     this.root = resolve(config.root)
+    this.windowsRequireExistingRoot = process.platform === 'win32' && config.windowsRequireExistingRoot === true
     // Programmatic wrappers may construct the backend without Schemastery normalization.
     const preparedSessionCacheSize = config.preparedSessionCacheSize
       ?? DEFAULT_PREPARED_SESSION_CACHE_SIZE
@@ -577,9 +586,13 @@ export class JsonlSessionPersistence extends SessionPersistence implements Persi
     id: SessionId,
     content: Buffer | string,
   ): Promise<void> {
-    await ensureDurableDirectoryWin32(this.root)
-    await ensureDurableDirectoryWin32(project)
-    await ensureDurableDirectoryWin32(dir)
+    if (this.windowsRequireExistingRoot) {
+      await ensureDurableDirectoryWin32(dir, this.root)
+    } else {
+      await ensureDurableDirectoryWin32(this.root)
+      await ensureDurableDirectoryWin32(project)
+      await ensureDurableDirectoryWin32(dir)
+    }
     await this.rejectExistingLog(finalPath, id)
     const tmp = await this.writeSyncedTempFile(finalPath, content)
     try {
@@ -796,6 +809,12 @@ export class JsonlSessionPersistence extends SessionPersistence implements Persi
 
   /** Require an existing configured root to be a readable directory. */
   private assertUsableRoot(): void {
+    if (this.windowsRequireExistingRoot) {
+      const info = lstatSync(this.root)
+      if (!info.isDirectory()) throw new Error(`Windows session storage root must be a directory: ${this.root}`)
+      readdirSync(this.root)
+      return
+    }
     try {
       readdirSync(this.root)
     } catch (error) {
