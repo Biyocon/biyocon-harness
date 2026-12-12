@@ -12,6 +12,8 @@
 
 `web` 和 `headless` profile 首次使用时会从随附模板自动初始化（`web`：base + web-app；`headless`：base + headless）。其他缺失的 profile 会显式报错，并提示运行 `dsh plugin --profile <name> add <package>`。
 
+受信任的一次性启动器可以在进程环境中设置 `DSH_PROFILE_BOOT_MODE=prepared-read-only`（`.env` 层不会设置它），以在不修改 profile 的前提下启动已预置的 profile。此时 CLI 要求：已存在的模块回退链接、无需规范化且已记录适用组合包迁移的 profile manifest，以及随发行版交付的空 `cordis.yml`。它会拒绝缺失或过时的预置状态而不是修复它，拒绝 Loader 回写，并禁用实时重载和用户 patch 监视。任何其他非空值都会在读取 profile 之前失败。进程的文件系统权限由启动器负责。
+
 ### 应用参数
 
 启动器自身的 flag 必须写在最前面，并在遇到第一个无法识别的 token 时结束；从该 token 开始的所有内容都会通过 `ctx.cmdlineArgs` 原样交给已启动的 profile，注入该 profile 的任意应用插件都可以解析这些内容（[`dsh-cmdline`](../../../packages/boot/cmdline/README.md)）。因此，`dsh --profile web --port 8080` 会将 `--port` 交给 web 应用；`dsh --profile web --help` 只打印该应用的帮助信息，不启动应用；`dsh --help` 没有可供交付参数的 profile，因此会打印启动器自身的帮助信息。`-V`/`--version` 位于应用参数边界之前时，会打印启动器的版本。
