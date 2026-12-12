@@ -20,7 +20,7 @@ quality_command_ids: []
 stop_conditions: []
 max_rounds: <positivt heltal>
 allowed_actions: []
-prohibited_actions: [scope_change, release]
+prohibited_actions: [scope_change, commit, push, merge, release, publish, deploy]
 ```
 
 Hvis work package ændrer arkitektur, krav eller autoriseret ændringsområde, er det ikke Ralph-arbejde. Returnér en change request til Conductor.
@@ -37,13 +37,17 @@ Hver worker skal:
 4. returnere ændringer, evidens, resterende arbejde og blockers i struktur;
 5. stoppe ved scope- eller myndighedsafvigelser.
 
-Registrér rundernes output. Stol ikke på en workers egen `complete`-erklæring som bevis for, at leverancen accepteres.
+Registrér rundernes output. Stol ikke på en workers egen `complete`-erklæring som bevis for, at leverancen accepteres. En oversprunget eller ikke kørt kontrol er ikke bestået.
+
+Kan miljøet ikke starte friske workers, kan Headsman køre runderne i samme session og registrere `worker_mode: same-session`. Denne fallback er ikke et uafhængigt review.
 
 ```yaml
 run_id: CON-YYYY-NNNN
 round: 3
+worker_mode: fresh-worker
+# fresh-worker | same-session
 status: continue
-# continue | complete | blocked | failed
+# continue | complete | blocked | failed | max_rounds
 changes: []
 evidence: []
 remaining_work: []
@@ -51,6 +55,8 @@ blockers: []
 next_handoff: <kort struktureret state>
 ```
 
-Stop på `complete`, `blocked`, `failed` eller `max_rounds`. Ved `complete` afleverer Headsman en almindelig implementation report til Conductor. Conductor sender derefter arbejdet til en uafhængig Auditor; Ralph må ikke selv passere Gate D eller E.
+Stop på `complete`, `blocked`, `failed` eller `max_rounds`. Ved udtømt budget registreres `max_rounds` og det resterende arbejde; løkken må ikke genstarte eller forhøje sit eget budget. Gentagen identisk fejl uden ny evidens eller fremdrift returneres til Conductor; en automatisk gentagelse erstatter ikke en ny plan. Ved `complete` afleverer Headsman en almindelig implementation report til Conductor. Conductor sender derefter arbejdet til en uafhængig Auditor; Ralph må ikke selv passere Gate D eller E.
 
 Ralph må aldrig levere rå command text, argv eller ekstra argumenter. Hostens deployment-katalog ejer den eksakte kommando, cwd, effect profile og grænser; den aktive host-autorisation skal matche execution-baseline-hashen. Quality execution kræver netværksforbud og fuld sandbox-håndhævelse og afvises før spawn, hvis hosten ikke kan levere begge. Ralph kan producere Gate-D-evidens under Headsman, men ejer ingen gate og kan ikke levere Gate-E-evidens.
+
+**Uden for en Biyocon Harness-host** (intet `conductor_quality_check`, fx når skillen bruges i et andet repo som Iqra RAG): kør kun de eksakte kvalitetskommandoer, som dispatchen navngiver med arbejdsmappe og forventet exitkode, og registrér kommando, cwd, exitkode, tests, skips og relevant output pr. runde. Tilføj aldrig netværk, installation, indeksbygning eller andre sideeffekter gennem en testkommando. Projektets `AGENTS.md` gælder i hver runde, herunder beskyttelse af brugerændringer og kanoniske data.
