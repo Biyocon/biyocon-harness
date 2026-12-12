@@ -283,16 +283,16 @@ describe('healProfilesModuleFallback', () => {
     const anchor = stageInstallation({ library: {} })
     const home = tmp()
     const fallback = join(home, 'profiles', 'node_modules')
-    expect(() => validateProfilesModuleFallback(anchor, home)).toThrow('dsh-app')
+    expect(() => { validateProfilesModuleFallback(anchor, home) }).toThrow('dsh-app')
     expect(() => lstatSync(fallback)).toThrow()
     healProfilesModuleFallback(anchor, home)
-    expect(() => validateProfilesModuleFallback(anchor, home)).not.toThrow()
+    expect(() => { validateProfilesModuleFallback(anchor, home) }).not.toThrow()
 
     const broken = join(fallback, 'library')
     unlinkSync(broken)
     const foreign = tmp()
     symlinkSync(foreign, broken, 'junction')
-    expect(() => validateProfilesModuleFallback(anchor, home)).toThrow('prepared profile fallback')
+    expect(() => { validateProfilesModuleFallback(anchor, home) }).toThrow('prepared profile fallback')
     expect(readlinkSync(broken)).toBe(foreign)
   })
 
@@ -304,7 +304,7 @@ describe('healProfilesModuleFallback', () => {
     unlinkSync(entry)
     mkdirSync(entry)
 
-    expect(() => validateProfilesModuleFallback(anchor, home)).toThrow('prepared profile fallback')
+    expect(() => { validateProfilesModuleFallback(anchor, home) }).toThrow('prepared profile fallback')
     expect(lstatSync(entry).isDirectory()).toBe(true)
   })
 

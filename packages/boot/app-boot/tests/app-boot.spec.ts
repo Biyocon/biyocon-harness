@@ -730,7 +730,7 @@ describe('boot', () => {
     try {
       const include = ctx.loader.resolve('include').subtree
       expect(include).toBeDefined()
-      expect(() => include!.write()).toThrow('prepared profile cannot persist loader changes')
+      expect(() => { include!.write() }).toThrow('prepared profile cannot persist loader changes')
       expect(readFileSync(configPath, 'utf8')).toBe('[]\n')
     } finally {
       await ctx.fiber.dispose()
