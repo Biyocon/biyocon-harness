@@ -1,10 +1,13 @@
 /**
  * CSS Modules enter client bundles through virtual modules, so the loader must
- * explicitly register the underlying stylesheet as a watch dependency.
+ * explicitly register the underlying stylesheet as a watch dependency. Their
+ * ids are printed verbatim in the bundle's region comments, so they must not
+ * carry the build machine's checkout path.
  */
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { clientBundle } from '../packages/client/tsdown.client.ts'
 
@@ -48,5 +51,22 @@ describe('client bundle CSS Modules', () => {
     } finally {
       await rm(root, { recursive: true, force: true })
     }
+  })
+
+  it('names repository stylesheets by their repository-relative path', async () => {
+    const repositoryRoot = fileURLToPath(new URL('..', import.meta.url))
+    const importer = join(repositoryRoot, 'packages/client/locale/src/client/LanguageRow.tsx')
+    const stylesheet = join(repositoryRoot, 'packages/client/locale/src/client/LanguageRow.module.css')
+    const plugin = cssPlugin()
+    const virtualId = plugin.resolveId?.('./LanguageRow.module.css', importer)
+    if (typeof virtualId !== 'string' || plugin.load === undefined) {
+      throw new Error('CSS Modules plugin hooks are incomplete')
+    }
+    const watched: string[] = []
+
+    await plugin.load.call({ addWatchFile: id => watched.push(id) }, virtualId)
+
+    expect(virtualId).toBe('\0dsh-css:packages/client/locale/src/client/LanguageRow.module.css.mjs')
+    expect(watched).toEqual([stylesheet])
   })
 })

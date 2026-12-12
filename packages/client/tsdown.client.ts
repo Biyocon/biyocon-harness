@@ -227,12 +227,11 @@ function clientConfig(id: string, entry: string): UserConfig {
       name: 'dsh-css-modules-inline',
       resolveId(source: string, importer: string | undefined) {
         if (!source.endsWith('.module.css')) return null
-        const abs = importer !== undefined ? sourceAssetPath(source, importer) : source
-        return CSS_VIRTUAL_PREFIX + abs + CSS_VIRTUAL_SUFFIX
+        return cssVirtualId(importer !== undefined ? sourceAssetPath(source, importer) : source)
       },
       async load(virtualId: string) {
         if (!virtualId.startsWith(CSS_VIRTUAL_PREFIX)) return null
-        const fileId = virtualId.slice(CSS_VIRTUAL_PREFIX.length, -CSS_VIRTUAL_SUFFIX.length)
+        const fileId = cssFileId(virtualId)
         // The virtual id otherwise hides the physical stylesheet from Rolldown's watch graph.
         this.addWatchFile(fileId)
         const source = await readFile(fileId)
@@ -271,6 +270,23 @@ function clientConfig(id: string, entry: string): UserConfig {
       intro: 'var module = { exports: {} }; var exports = module.exports;',
     },
   }
+}
+
+/**
+ * Spell a stylesheet's virtual id relative to the repository root. Rolldown
+ * prints virtual ids verbatim in the bundle's //#region comments, so an
+ * absolute path would publish the build machine's checkout location in every
+ * client archive. A stylesheet on another Windows drive has no relative form
+ * and keeps its absolute spelling.
+ */
+function cssVirtualId(fileId: string): string {
+  const repositoryPath = relative(REPOSITORY_ROOT, fileId).split(sep).join('/')
+  return CSS_VIRTUAL_PREFIX + repositoryPath + CSS_VIRTUAL_SUFFIX
+}
+
+/** Map a virtual stylesheet id back to the physical file it names. */
+function cssFileId(virtualId: string): string {
+  return resolvePath(REPOSITORY_ROOT, virtualId.slice(CSS_VIRTUAL_PREFIX.length, -CSS_VIRTUAL_SUFFIX.length))
 }
 
 /** Resolve an emitted JS asset import against its source-tree counterpart. */
