@@ -30,7 +30,7 @@ import {
 import {
   compressZstdFrame, createZstdFrameDecoder, decompressZstdFrame, decompressZstdPrefix, scanZstdFrames,
 } from './zstd.ts'
-import { ensureDurableDirectoryWin32, publishNewFileWin32 } from './win32.ts'
+import { assertProvisionedRootWin32, ensureDurableDirectoryWin32, publishNewFileWin32 } from './win32.ts'
 
 export type { JsonlCompression } from './format.ts'
 
@@ -66,6 +66,15 @@ export interface Config {
    * readable directory; an absent root is created on first materialization.
    */
   root: string
+  /**
+   * On Windows, require a trusted launcher to provision and validate the
+   * storage root and its ancestors. The backend then inspects only the root
+   * and its descendants, so Node needs no metadata access to the ancestors;
+   * the root must be an existing directory, not a directory link, and
+   * directory links below it are rejected. Ignored on other platforms.
+   * Defaults to false.
+   */
+  windowsRequireExistingRoot?: boolean
   /**
    * Write runs of consecutive `assistant/chunk` delta events as packed
    * `text-chunks`/`reasoning-chunks`/`tool-call-chunks` rows (lossless,
@@ -125,6 +134,7 @@ export class JsonlSessionPersistence extends SessionPersistence implements Persi
 
   static Config: z<Config> = z.object({
     root: z.string().required(),
+    windowsRequireExistingRoot: z.boolean().default(false),
     packChunks: z.boolean().default(DEFAULT_PACK_CHUNKS),
     compression: JsonlCompressionSchema,
     preparedSessionCacheSize: z.number().step(1).min(1).default(DEFAULT_PREPARED_SESSION_CACHE_SIZE),
@@ -140,6 +150,7 @@ export class JsonlSessionPersistence extends SessionPersistence implements Persi
   override readonly name = 'session-persistence-jsonl'
 
   private root: string
+  private readonly windowsRequireExistingRoot: boolean
   private packChunks: boolean
   private compression: JsonlCompression
   private coordinator: PersistenceCoordinator<JsonlTornMarker>
@@ -149,6 +160,7 @@ export class JsonlSessionPersistence extends SessionPersistence implements Persi
     super(ctx)
     // Resolve once so later process.cwd() changes cannot split one backend across roots.
     this.root = resolve(config.root)
+    this.windowsRequireExistingRoot = config.windowsRequireExistingRoot === true && process.platform === 'win32'
     // Programmatic wrappers may construct the backend without Schemastery normalization.
     const preparedSessionCacheSize = config.preparedSessionCacheSize
       ?? DEFAULT_PREPARED_SESSION_CACHE_SIZE
@@ -577,9 +589,13 @@ export class JsonlSessionPersistence extends SessionPersistence implements Persi
     id: SessionId,
     content: Buffer | string,
   ): Promise<void> {
-    await ensureDurableDirectoryWin32(this.root)
-    await ensureDurableDirectoryWin32(project)
-    await ensureDurableDirectoryWin32(dir)
+    if (this.windowsRequireExistingRoot) {
+      await ensureDurableDirectoryWin32(dir, this.root)
+    } else {
+      await ensureDurableDirectoryWin32(this.root)
+      await ensureDurableDirectoryWin32(project)
+      await ensureDurableDirectoryWin32(dir)
+    }
     await this.rejectExistingLog(finalPath, id)
     const tmp = await this.writeSyncedTempFile(finalPath, content)
     try {
@@ -796,6 +812,11 @@ export class JsonlSessionPersistence extends SessionPersistence implements Persi
 
   /** Require an existing configured root to be a readable directory. */
   private assertUsableRoot(): void {
+    /* v8 ignore next 4 -- native Windows coverage exercises this dispatch; win32.spec covers the check on every host */
+    if (this.windowsRequireExistingRoot) {
+      assertProvisionedRootWin32(this.root)
+      return
+    }
     try {
       readdirSync(this.root)
     } catch (error) {

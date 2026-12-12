@@ -1608,6 +1608,15 @@ export interface Config {
    */
   root: string
   /**
+   * On Windows, require a trusted launcher to provision and validate the
+   * storage root and its ancestors. The backend then inspects only the root
+   * and its descendants, so Node needs no metadata access to the ancestors;
+   * the root must be an existing directory, not a directory link, and
+   * directory links below it are rejected. Ignored on other platforms.
+   * Defaults to false.
+   */
+  windowsRequireExistingRoot?: boolean
+  /**
    * Write runs of consecutive `assistant/chunk` delta events as packed
    * `text-chunks`/`reasoning-chunks`/`tool-call-chunks` rows (lossless,
    * ~60% smaller logs measured on a real session). Defaults to true; false

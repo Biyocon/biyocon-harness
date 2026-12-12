@@ -1449,6 +1449,18 @@ describe('JsonlSessionPersistence: edge cases', () => {
     await ctx2.fiber.dispose()
   })
 
+  it.runIf(process.platform !== 'win32')('ignores windowsRequireExistingRoot outside Windows and creates an absent root', async () => {
+    const absent = join(root, 'created-on-first-write')
+    const ctx2 = new Context()
+    await ctx2.plugin(SessionStore)
+    await ctx2.plugin(JsonlSessionPersistence, { root: absent, compression: 'none', windowsRequireExistingRoot: true })
+    const m = meta('posix-ignores-option', '/p')
+    await ctx2.sessionPersistence.create(m)
+    await ctx2.sessionPersistence.append(m.id, oneTurnLog())
+    expect((await stat(rawLogPath(absent, '/p', m.id))).isFile()).toBe(true)
+    await ctx2.fiber.dispose()
+  })
+
   it('plugin load rejects an existing root that is not a directory', async () => {
     const filePath = join(root, 'not-a-dir')
     await writeFile(filePath, 'x')
@@ -1618,4 +1630,60 @@ describe('JsonlSessionPersistence: edge cases', () => {
     expect(session.events.length).toBe(0)
   })
 
+})
+
+describe.runIf(process.platform === 'win32')('JsonlSessionPersistence: Windows provisioned storage root', () => {
+  async function mountProvisioned(sessionsRoot: string): Promise<Context> {
+    const ctx = new Context()
+    await ctx.plugin(SessionStore)
+    await ctx.plugin(JsonlSessionPersistence, { root: sessionsRoot, compression: 'none', windowsRequireExistingRoot: true })
+    return ctx
+  }
+
+  it('plugin load rejects a missing provisioned root without creating it', async () => {
+    const sessionsRoot = join(await freshRoot(), 'sessions')
+    const ctx = new Context()
+    await ctx.plugin(SessionStore)
+
+    await expect(ctx.plugin(JsonlSessionPersistence, {
+      root: sessionsRoot, compression: 'none', windowsRequireExistingRoot: true,
+    })).rejects.toThrow(/must already exist/)
+    await expect(stat(sessionsRoot)).rejects.toThrow()
+    await ctx.fiber.dispose()
+  })
+
+  it('persists below a provisioned root and reloads the session in a fresh backend', async () => {
+    const sessionsRoot = join(await freshRoot(), 'sessions')
+    await mkdir(sessionsRoot)
+    const m = meta('provisioned', '/work')
+    const first = await mountProvisioned(sessionsRoot)
+    await first.sessionPersistence.create(m)
+    await first.sessionPersistence.append(m.id, oneTurnLog())
+    await first.fiber.dispose()
+
+    const second = await mountProvisioned(sessionsRoot)
+    const loaded = await second.sessionPersistence.load(m.id)
+    expect(loaded.meta.id).toBe(m.id)
+    expect(loaded.events.map(event => event.type)).toEqual(oneTurnLog().map(event => event.type))
+    expect((await stat(rawLogPath(sessionsRoot, '/work', m.id))).isFile()).toBe(true)
+    await second.fiber.dispose()
+  })
+
+  it('refuses to materialize through a junction below the provisioned root', async () => {
+    const parent = await freshRoot()
+    const sessionsRoot = join(parent, 'sessions')
+    const outside = join(parent, 'outside')
+    await mkdir(sessionsRoot)
+    await mkdir(outside)
+    await symlink(outside, projectDir(sessionsRoot, '/linked'), 'junction')
+    const ctx = await mountProvisioned(sessionsRoot)
+    const m = meta('linked', '/linked')
+
+    await expect((async () => {
+      await ctx.sessionPersistence.create(m)
+      await ctx.sessionPersistence.append(m.id, oneTurnLog())
+    })()).rejects.toThrow(/directory links are not allowed/)
+    expect(await readdir(outside)).toEqual([])
+    await ctx.fiber.dispose()
+  })
 })
