@@ -12,6 +12,8 @@ Bundle names resolve from the dsh installation first, then from the profile dire
 
 The `web` and `headless` profiles auto-initialize from shipped templates on first use (`web`: base + web-app; `headless`: base + headless). Any other missing profile fails loud with a hint to run `dsh plugin --profile <name> add <package>`.
 
+A trusted one-shot launcher may set `DSH_PROFILE_BOOT_MODE=prepared-read-only` in the process environment (the `.env` layers do not set it) to boot an already provisioned profile without modifying it. The CLI then requires the existing module-fallback links, a profile manifest whose bundle list needs no normalization and whose applicable bundle migrations are recorded, and the shipped empty `cordis.yml`. It rejects missing or outdated preparation instead of repairing it, rejects Loader write-back, and disables live reload and the user-patch watchers. Any other non-empty value fails before the profile is read. The launcher owns the process's filesystem permissions.
+
 ### App arguments
 
 The launcher's flags come first and end at the first token it does not recognize; everything from there on is handed to the booted profile verbatim through `ctx.cmdlineArgs`, where any injected app plugin may parse it ([`dsh-cmdline`](../../../packages/boot/cmdline/README.md)). `dsh --profile web --port 8080` therefore reaches the web app's `--port`, `dsh --profile web --help` prints that app's help and boots nothing, and `dsh --help` (no profile to hand it to) prints the launcher's own. `-V`/`--version` prints the launcher's version when it appears before the app-argument boundary.

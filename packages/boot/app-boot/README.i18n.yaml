@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/boot/app-boot/README.md
-README.md: 042f5b527efaa9d2ab614666c30e9cd9ddde8e4e
-README.zh.md: 8b83371020e1d4d9ed6536991b858a31f3b47a8e
+README.md: 7c6c43ce0cd2d09dd47a01ed9dc090fb8c31c39e
+README.zh.md: 6a9cefc9802cddbc3b7b6b4f777d2891c6c0979a
