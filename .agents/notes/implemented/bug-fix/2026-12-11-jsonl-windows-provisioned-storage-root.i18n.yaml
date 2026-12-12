@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-12-11-jsonl-windows-provisioned-storage-root.md
+2026-12-11-jsonl-windows-provisioned-storage-root.md: 9c8b8e6796e444574eefcfea1492751a5e84c88e
+2026-12-11-jsonl-windows-provisioned-storage-root.zh.md: a159ad91bf83754a75d1dfa6beed6e67b8e867b8

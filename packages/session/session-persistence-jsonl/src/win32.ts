@@ -11,8 +11,9 @@
  * @module dsh-session-persistence-jsonl/win32
  */
 
-import { mkdtemp, rm, stat } from 'node:fs/promises'
-import { join, parse, resolve, toNamespacedPath } from 'node:path'
+import { lstatSync, readdirSync, type Stats } from 'node:fs'
+import { lstat, mkdtemp, rm, stat } from 'node:fs/promises'
+import { isAbsolute, join, parse, relative, resolve, sep, toNamespacedPath } from 'node:path'
 
 type MoveFileExW = (existing: string, replacement: string, flags: number) => number
 type GetLastError = () => number
@@ -89,14 +90,16 @@ function isEEXIST(error: unknown): boolean {
   return (error as NodeJS.ErrnoException | null)?.code === 'EEXIST'
 }
 
-async function assertDirectory(path: string): Promise<boolean> {
+async function assertDirectory(path: string, inspect = stat): Promise<boolean> {
   try {
     // A bare drive root is already short, and Node rejects its extended-length
     // spelling as EISDIR. Descendants retain the namespace for long-path probes.
     const probe = path === parse(path).root ? path : toNamespacedPath(path)
-    const info = await stat(probe)
+    const info = await inspect(probe)
     if (info.isDirectory()) return true
-    const error = new Error(`path exists but is not a directory: ${path}`) as NodeJS.ErrnoException
+    const error = new Error(info.isSymbolicLink()
+      ? `directory links are not allowed in the session storage path: ${path}`
+      : `path exists but is not a directory: ${path}`) as NodeJS.ErrnoException
     error.code = 'ENOTDIR'
     error.path = path
     throw error
@@ -104,6 +107,33 @@ async function assertDirectory(path: string): Promise<boolean> {
     if (isENOENT(error)) return false
     throw error
   }
+}
+
+function missingStorageRoot(root: string): NodeJS.ErrnoException {
+  const error = new Error(`Windows session storage root must already exist: ${root}`) as NodeJS.ErrnoException
+  error.code = 'ENOENT'
+  error.path = root
+  return error
+}
+
+/**
+ * Require a launcher-provisioned storage root: an existing, listable directory
+ * that is not itself a directory link. Only `root` is inspected, never its
+ * ancestors.
+ * @param root - the absolute configured storage root.
+ */
+export function assertProvisionedRootWin32(root: string): void {
+  let info: Stats
+  try {
+    info = lstatSync(root)
+  } catch (error) {
+    if (isENOENT(error)) throw missingStorageRoot(root)
+    throw error
+  }
+  if (!info.isDirectory()) {
+    throw new Error(`Windows session storage root must be a directory, not a link or file: ${root}`)
+  }
+  readdirSync(root)
 }
 
 /**
@@ -126,22 +156,29 @@ export async function publishNewFileWin32(existing: string, replacement: string)
  * with another creator are accepted only after verifying the winner is a
  * directory.
  * @param target - the absolute directory path to create durably when absent.
+ * @param existingRoot - optional directory provisioned by the trusted launcher.
+ * With an anchor, only the anchor and its descendants are inspected. The
+ * anchor must exist and directory links along the creation path are rejected.
  */
-export async function ensureDurableDirectoryWin32(target: string): Promise<void> {
+export async function ensureDurableDirectoryWin32(target: string, existingRoot?: string): Promise<void> {
   const absolute = resolve(target)
-  const root = parse(absolute).root
-  await assertDirectory(root)
+  const root = existingRoot === undefined ? parse(absolute).root : resolve(existingRoot)
+  const suffix = relative(root, absolute)
+  if (suffix === '..' || suffix.startsWith(`..${sep}`) || isAbsolute(suffix)) {
+    throw new Error(`session directory is outside the configured Windows storage root: ${absolute}`)
+  }
+  const inspect = existingRoot === undefined ? stat : lstat
+  if (!await assertDirectory(root, inspect) && existingRoot !== undefined) throw missingStorageRoot(root)
 
-  const segments = absolute.slice(root.length).split(/[\\/]+/).filter(part => part.length > 0)
   let current = root
-  for (const segment of segments) {
+  for (const segment of suffix === '' ? [] : suffix.split(sep)) {
     const next = join(current, segment)
-    if (!await assertDirectory(next)) await createLeafDirectoryWin32(current, next)
+    if (!await assertDirectory(next, inspect)) await createLeafDirectoryWin32(current, next, inspect)
     current = next
   }
 }
 
-async function createLeafDirectoryWin32(parent: string, target: string): Promise<void> {
+async function createLeafDirectoryWin32(parent: string, target: string, inspect: typeof stat): Promise<void> {
   // Keep the staging component independent of the target basename so a legal
   // 255-byte target component does not make mkdtemp's sibling name too long.
   const staging = await mkdtemp(toNamespacedPath(join(parent, '.dsh-mkdir-')))
@@ -149,7 +186,7 @@ async function createLeafDirectoryWin32(parent: string, target: string): Promise
     await publishNewFileWin32(staging, target)
   } catch (error) {
     await rm(staging, { recursive: true, force: true })
-    if (isEEXIST(error) && await assertDirectory(target)) return
+    if (isEEXIST(error) && await assertDirectory(target, inspect)) return
     throw error
   }
 }
