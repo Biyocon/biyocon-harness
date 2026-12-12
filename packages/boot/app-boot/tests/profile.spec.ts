@@ -75,7 +75,8 @@ describe('bundle-owned preset roots and extraction upgrades', () => {
     const f = fixture()
     const layers = loadProfile('t', 'demo', f.anchor, f.home, { preparedReadOnly: true }).layers
     expect(layers[0]?.presetRoot).toBeDefined()
-    expect(realpathSync(layers[0]!.presetRoot!)).toBe(realpathSync(join(f.dir, 'presets')))
+    // Prepared Windows boot resolves natively, which expands 8.3 short names; compare like with like.
+    expect(realpathSync.native(layers[0]!.presetRoot!)).toBe(realpathSync.native(join(f.dir, 'presets')))
   })
 
   it.each(['', null, 42])('refuses an invalid presetRoot: %s', (value) => {
