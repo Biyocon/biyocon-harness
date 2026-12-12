@@ -216,6 +216,15 @@ describe('Windows durable namespace helpers', () => {
 describe('Windows provisioned storage root', () => {
   const linkType = process.platform === 'win32' ? 'junction' : 'dir'
 
+  function thrownBy(run: () => void): NodeJS.ErrnoException {
+    try {
+      run()
+    } catch (error) {
+      return error as NodeJS.ErrnoException
+    }
+    throw new Error('expected the call to throw')
+  }
+
   async function provisioned(): Promise<{ parent: string; root: string }> {
     const parent = await tempRoot()
     const root = join(parent, 'sessions')
@@ -250,9 +259,9 @@ describe('Windows provisioned storage root', () => {
     const parent = await tempRoot()
     const root = join(parent, 'missing')
 
-    await expect(ensureDurableDirectoryWin32(join(root, 'project'), root)).rejects.toMatchObject({
-      code: 'ENOENT', path: root, message: expect.stringContaining('must already exist'),
-    })
+    const missing = ensureDurableDirectoryWin32(join(root, 'project'), root)
+    await expect(missing).rejects.toMatchObject({ code: 'ENOENT', path: root })
+    await expect(missing).rejects.toThrow('must already exist')
     expect(existsSync(root)).toBe(false)
   })
 
@@ -265,10 +274,12 @@ describe('Windows provisioned storage root', () => {
     symlinkSync(outside, linkedProject, linkType)
     const linkedRoot = join(parent, 'linked-root')
     symlinkSync(root, linkedRoot, linkType)
-    const linkError = { code: 'ENOTDIR', message: expect.stringContaining('directory links are not allowed') }
 
-    await expect(ensureDurableDirectoryWin32(join(linkedProject, 'session'), root)).rejects.toMatchObject(linkError)
-    await expect(ensureDurableDirectoryWin32(join(linkedRoot, 'project'), linkedRoot)).rejects.toMatchObject(linkError)
+    for (const [target, anchor] of [[join(linkedProject, 'session'), root], [join(linkedRoot, 'project'), linkedRoot]] as const) {
+      const refused = ensureDurableDirectoryWin32(target, anchor)
+      await expect(refused).rejects.toMatchObject({ code: 'ENOTDIR' })
+      await expect(refused).rejects.toThrow('directory links are not allowed')
+    }
     expect(readdirSync(outside)).toEqual([])
 
     await ensureDurableDirectoryWin32(join(linkedProject, 'session'))
@@ -293,12 +304,13 @@ describe('Windows provisioned storage root', () => {
     const linked = join(parent, 'linked')
     symlinkSync(root, linked, linkType)
 
-    expect(() => assertProvisionedRootWin32(root)).not.toThrow()
-    expect(() => assertProvisionedRootWin32(join(parent, 'missing'))).toThrow(expect.objectContaining({
-      code: 'ENOENT', path: join(parent, 'missing'), message: expect.stringContaining('must already exist'),
-    }))
-    expect(() => assertProvisionedRootWin32(file)).toThrow('must be a directory, not a link or file')
-    expect(() => assertProvisionedRootWin32(linked)).toThrow('must be a directory, not a link or file')
+    assertProvisionedRootWin32(root)
+    const missing = thrownBy(() => { assertProvisionedRootWin32(join(parent, 'missing')) })
+    expect(missing).toMatchObject({ code: 'ENOENT', path: join(parent, 'missing') })
+    expect(missing.message).toContain('must already exist')
+    for (const notDirectory of [file, linked]) {
+      expect(thrownBy(() => { assertProvisionedRootWin32(notDirectory) }).message).toContain('must be a directory, not a link or file')
+    }
   })
 
   it('propagates provisioned-root inspection failures other than a missing root', async () => {
@@ -312,6 +324,6 @@ describe('Windows provisioned storage root', () => {
     })
     const { assertProvisionedRootWin32 } = await import('../src/win32.ts')
 
-    expect(() => assertProvisionedRootWin32('root')).toThrow(expect.objectContaining({ code: 'EACCES', message: 'denied' }))
+    expect(thrownBy(() => { assertProvisionedRootWin32('root') })).toMatchObject({ code: 'EACCES', message: 'denied' })
   })
 })
