@@ -12,6 +12,8 @@ Status: proposed
 
 ## 提案
 
+**发布范围。** 本提案是由 [CustomAgents #57](https://github.com/Biyocon/CustomAgents/issues/57) 请求的可选集成。它不属于 Conductor 插件的发布内容：rc.7 插件在不含任何 Council 能力、也不依赖 CustomAgents 的情况下发布，并已通过离线验收。若日后推进该能力，由 Conductor 定义一个通用的、归 Conductor 所有的建议输入契约，任何外部建议方都可以对接，CustomAgents 则适配该契约；在批准任何实施阶段之前，必须相应修订下文中由 CustomAgents 拥有载荷规范的归属划分。
+
 新增一个有类型的 Conductor 内部操作，接收经过验证的建议数据并返回持久回执。宿主负责确定身份、当前范围和参与者权限。操作不接收 Python callable、可执行回调、模型提供的权限声明或外部提供的持久化函数。本提案不新增 MCP 工具、模型工具或宿主监听器。
 
 Council 仍是在明确选定阶段运行的咨询子调用。Conductor 保留全部门禁决策和下一阶段决策权。建议不授予文件系统、命令或实施权限，不消耗所有者继续执行计划，也不构成 Gate C、GO 或 closeout。分析保持只读。本设计不改变活动宿主，也不改变 #119 的三操作适配器；其 T/F/R HOLD 保持独立。
