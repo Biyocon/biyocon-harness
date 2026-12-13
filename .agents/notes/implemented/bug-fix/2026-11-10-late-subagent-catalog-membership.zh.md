@@ -12,7 +12,7 @@ Host 可能在追加 descriptor 之前就公布子会话。子会话枚举器会
 
 通用 [SessionManager](../../../../packages/client/runtime/src/client/sessions/manager.ts) 收到已知直属子会话的 `subagent` 投影时，若其父会话当前被选中或目录已展开，就安排现有的防抖目录刷新。会话从属关系来自 Host 摘要；客户端既不折叠 descriptor 事件，也不解释 Conductor record。变更发生在请求进行期间时，保留现有的完成后再次刷新行为。未知会话、普通 fork、无父会话的会话，以及未选中且关闭的目录均不引发请求。若投影早于会话公布，现有的 Host 会话监听器仍负责刷新。
 
-[critic 浏览器回归测试](../../../../apps/web/tests/conductor-critic.e2e.ts) 验证：Host 的终态 checkpoint 和连续相同的视图捕获都不能证明浏览器目录成员已完整；完成态视图必须包含来自真实 `subagent.list` 响应的 Arbiter 行。
+组装后的 critic replay 中的浏览器就绪条件由[分析 critic 笔记](../feature/2026-10-28-conductor-analysis-critic.md)记录。
 
 ## Alternatives considered
 
@@ -24,6 +24,4 @@ Host 可能在追加 descriptor 之前就公布子会话。子会话枚举器会
 
 ## Consequences
 
-身份可用时，当前选中或已展开的目录会恢复，即使旧响应仍在进行中。Wire 协议和持久化 record 均不改变。Descriptor 公布时，浏览器可能多发出一次防抖目录请求；重复投影帧也可能请求刷新。组装后的英丹双语 critic replay 独立于通用的延后身份刷新，固定验证浏览器就绪条件；缺少成员的目录不能视为完成态。
-
-critic 成功场景会扣住包含 Arbiter 的真实 `subagent.list` 响应，保持其内容不变，直到 Host 报告完成。两种语言均断言浏览器仍缺少 Arbiter，即使两次归一化截图完全相同。释放响应并等待已完成的行后，才比较完成状态的 golden。清理阶段在销毁浏览器之前释放并等待拦截请求结束。这独立于 descriptor 刷新正确性，固定验证浏览器就绪条件；相同的连续截图本身不能证明成员已完整。
+身份可用时，当前选中或已展开的目录会恢复，即使旧响应仍在进行中。Wire 协议和持久化 record 均不改变。Descriptor 公布时，浏览器可能多发出一次防抖目录请求；重放或过期的投影帧不会请求刷新。

@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-11-10-late-subagent-catalog-membership.md
-2026-11-10-late-subagent-catalog-membership.md: 373f85677638648918a33296783e7dabe063f6ab
-2026-11-10-late-subagent-catalog-membership.zh.md: 473ca6a7fe165114789c3f19b19f82df1c582f5c
+2026-11-10-late-subagent-catalog-membership.md: c464f7279fa4d565d1e221f70a86e1654707f532
+2026-11-10-late-subagent-catalog-membership.zh.md: 6635dc4328179bf7c53f5a4c43df223e4c33bb28

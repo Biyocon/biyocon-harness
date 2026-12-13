@@ -414,6 +414,41 @@ describe('subagent catalogs', () => {
     },
   )
 
+  it('does not refetch membership for a replayed child identity frame', async () => {
+    vi.useFakeTimers()
+    try {
+      const api = new FakeApiClient()
+      const manager = new SessionManager(api, fakeRemote())
+      manager.handleHostEnvelope({
+        rpcId: 'parent' as never,
+        payload: { type: 'host/session-added', sessionId: S1, blank: false },
+      })
+      manager.setSubagentCatalogOpen(S1, true)
+      manager.handleHostEnvelope({
+        rpcId: 'child' as never,
+        payload: {
+          type: 'host/session-added', sessionId: S2, parentSessionId: S1,
+          origin: 'subagent', blank: false,
+        },
+      })
+      const identity = {
+        rpcId: 'identity' as never,
+        payload: {
+          type: 'session/projection', sessionId: S2, key: 'subagent',
+          value: { mode: 'one-shot', seq: 1 }, seq: 1,
+        } as never,
+      }
+      manager.handleMuxEnvelope(identity)
+      await vi.advanceTimersByTimeAsync(50)
+      const afterFirst = api.callsOf('subagent.list').length
+      manager.handleMuxEnvelope(identity)
+      await vi.advanceTimersByTimeAsync(50)
+      expect(api.callsOf('subagent.list')).toHaveLength(afterFirst)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('rechecks membership when a child identity arrives during an older catalog request', async () => {
     vi.useFakeTimers()
     try {
