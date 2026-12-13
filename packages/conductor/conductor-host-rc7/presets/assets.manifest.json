@@ -127,7 +127,7 @@
   {
     "source": ".agents/skills/conductor-ralph/SKILL.md",
     "path": "conductor/skills/protocols/conductor-ralph/SKILL.md",
-    "sha256": "d5907bf5c7bfda5e0eedbe3b105a44548b59a2a0c2c5823dd4b3c70b23d55fc8"
+    "sha256": "dc0638e30f8da61aa0c4938846f91528c7f0968ceb4c53ea060b31cbf6da19c6"
   },
   {
     "source": ".agents/skills/conductor-specialist/SKILL.md",
