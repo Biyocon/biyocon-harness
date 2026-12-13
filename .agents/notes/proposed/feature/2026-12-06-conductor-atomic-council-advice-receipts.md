@@ -12,6 +12,8 @@ The source review at Harness commit `b4797ed77c891f2e7034cadc3e1528169d78c2d5` f
 
 ## Proposal
 
+**Release scope.** This proposal is an optional integration requested by [CustomAgents #57](https://github.com/Biyocon/CustomAgents/issues/57). It is not part of the Conductor plugin release: the rc.7 plugin ships, and was accepted offline, without any Council capability and without any dependency on CustomAgents. If the capability is pursued later, Conductor defines a generic, Conductor-owned advice-input contract that any external advisor can target, and CustomAgents adapts to that contract; the ownership split below, in which CustomAgents owns the payload specification, must be revised accordingly before any implementation phase is approved.
+
 Add a typed, internal Conductor operation that accepts validated advice data and returns a durable receipt. The host resolves identity, current scope and participant authority. It does not accept a Python callable, executable callback, model-supplied authority or externally supplied persistence function. No new MCP tool, model tool or host listener is part of this proposal.
 
 Council remains an advisory subcall at an explicitly selected stage. Conductor retains every gate decision and next-stage decision. Advice grants no filesystem, command or implementation authority, consumes no owner continuation, and never constitutes Gate C, GO or closeout. Analysis remains read-only. This design does not change the active host or the three-operation adapter in #119; its T/F/R HOLD remains separate.
