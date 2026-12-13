@@ -23,6 +23,12 @@ The branches below are superseded. They remain on the fork only as history. Do n
 
 The owner decided two exceptions. The Detective search pages and saved-capture index that were merged into `codex/acp-persisted-wait-diagnostics` are not on master; they wait for the shared v6 design together with the Detective token budget, and no branch may land them before that design is approved. `codex/conductor-cost-benchmark` holds measurement evidence only; its pull request is closed, and the branch is kept because the v6 design reuses its figures.
 
+## Alternatives considered
+
+**Rely on the closing comments.** A comment is visible on the pull request, not to an agent that starts from the branch list or the repository.
+
+**Delete the branches.** Deletion would remove the authorship trail and the evidence that the v6 design reuses.
+
 ## Consequences
 
 An agent that finds one of these branches treats it as history, not as pending work. Follow-up work on the same topic starts from master and its existing notes. The fork keeps every listed branch, so evidence and authorship remain inspectable.

@@ -23,6 +23,12 @@ Status: implemented
 
 所有者决定了两个例外。合入 `codex/acp-persisted-wait-diagnostics` 的 Detective 搜索分页和已保存捕获索引不在 master 上；它们与 Detective token 预算一起等待共享的 v6 设计，在该设计获批之前，任何分支都不得合入它们。`codex/conductor-cost-benchmark` 只包含测量证据；其 pull request 已关闭，因 v6 设计复用其数据而保留该分支。
 
+## Alternatives considered
+
+**只依赖关闭时的评论。** 评论只在 pull request 上可见，从分支列表或仓库出发的 agent 看不到。
+
+**删除这些分支。** 删除会抹去作者身份记录以及 v6 设计复用的证据。
+
 ## Consequences
 
 发现这些分支的 agent 应将其视为历史，而非待办工作。同一主题的后续工作从 master 及其现有笔记开始。fork 保留所有列出的分支，因此证据和作者身份仍可查阅。
