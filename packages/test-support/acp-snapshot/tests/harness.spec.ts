@@ -11,6 +11,7 @@ import { launchAcpTestAgent } from '../src/launcher.ts'
 const fsControl = vi.hoisted(() => ({
   cleanupFailure: undefined as Error | undefined,
   closedTurnReadDelayMs: 0,
+  closedTurnReadBlockMs: 0,
   pendingRead: undefined as Promise<void> | undefined,
   readInFlight: false,
   cleanupDuringRead: false,
@@ -33,6 +34,13 @@ vi.mock('node:fs/promises', async (importOriginal) => {
         } finally {
           fsControl.readInFlight = false
         }
+      }
+      if (fsControl.closedTurnReadBlockMs > 0 && typeof args[0] === 'string' && args[0].endsWith('session.jsonl')
+        && String(content).includes('"type":"turn/end"')) {
+        // Block the event loop so the read completes before the deadline timer can run.
+        const end = Date.now() + fsControl.closedTurnReadBlockMs
+        fsControl.closedTurnReadBlockMs = 0
+        while (Date.now() < end) { /* synchronous stall */ }
       }
       return content
     },
@@ -681,6 +689,32 @@ describe('runScenario', () => {
       fsControl.closedTurnReadDelayMs = 0
       await fsControl.pendingRead
       fsControl.pendingRead = undefined
+    }
+  })
+
+  it('waitForTurnEnd rejects a requested closed turn read that completes after a blocked deadline', async () => {
+    const { fixtureFile } = await scenario({
+      prompt: 'hang-until-cancel',
+      persistLogsOnCancel: true,
+      logs: [{
+        file: 'project/main/session.jsonl',
+        lines: [
+          { type: 'session', version: 0, id: '{{SID}}', createdAt: 1, delegationDepth: 0 },
+          { type: 'turn/start', seq: 0, time: 1, data: { turn: 2 } },
+          { type: 'turn/end', seq: 1, time: 2, data: { turn: 2, reason: { kind: 'stop' } } },
+        ],
+      }],
+    })
+    fsControl.closedTurnReadBlockMs = 60
+    try {
+      await expect(runScenario({
+        steps: [...boot, { op: 'promptAndCancel', text: 'hang' },
+          { op: 'waitForTurnEnd', minimumTurn: 2, timeoutMs: 20 }],
+      }, { agent: AGENT, mode: 'replay', fixtureFile }))
+        .rejects.toThrow(/did not persist closed turn 2 within 20ms/)
+      expect(fsControl.closedTurnReadBlockMs).toBe(0)
+    } finally {
+      fsControl.closedTurnReadBlockMs = 0
     }
   })
 

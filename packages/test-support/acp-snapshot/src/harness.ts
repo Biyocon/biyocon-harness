@@ -21,6 +21,8 @@ import { existsSync, realpathSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, delimiter } from 'node:path'
+import { performance } from 'node:perf_hooks'
+import { clearTimeout as clearDeadline, setTimeout as setDeadline } from 'node:timers'
 import { setTimeout as delay } from 'node:timers/promises'
 import { vi } from 'vitest'
 import {
@@ -532,11 +534,13 @@ async function waitForPersistedInspection(
   initialFailure: Error,
   timeoutMs: number,
 ): Promise<void> {
+  // Module bindings, not globals: the deadline holds under Vitest fake timers.
+  const deadline = performance.now() + timeoutMs
   const controller = new AbortController()
   let failure: unknown = initialFailure
-  let timer: ReturnType<typeof setTimeout> | undefined
+  let timer: ReturnType<typeof setDeadline> | undefined
   const expired = new Promise<{ failure: unknown }>((resolve) => {
-    timer = setTimeout(() => { resolve({ failure }) }, timeoutMs)
+    timer = setDeadline(() => { resolve({ failure }) }, timeoutMs)
   })
   const inspections = (async () => {
     while (!controller.signal.aborted) {
@@ -556,8 +560,10 @@ async function waitForPersistedInspection(
   try {
     const timeout = await Promise.race([expired, inspections])
     if (timeout !== undefined) throw timeout.failure
+    // Blocking work can complete an inspection before the timer callback runs.
+    if (performance.now() > deadline) throw failure
   } finally {
-    clearTimeout(timer)
+    clearDeadline(timer)
     controller.abort()
     await inspections
   }
