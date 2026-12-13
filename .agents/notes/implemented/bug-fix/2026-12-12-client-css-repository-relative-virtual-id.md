@@ -10,7 +10,7 @@ The shared client preset in `packages/client/tsdown.client.ts` compiles CSS Modu
 
 ## Decision
 
-The `dsh-css-modules-inline` plugin now spells the virtual id relative to the repository root with forward slashes, `\0dsh-css:packages/client/<package>/src/.../X.module.css.mjs`, and its `load` hook resolves the id back against the repository root before it registers the watch dependency and reads the stylesheet. The prefix and the `.mjs` suffix that keeps the id away from tsdown's own CSS pipeline are unchanged, as are the compiled class map, the injected style tag, and the source map path transform. A stylesheet on another Windows drive has no relative form and keeps its absolute spelling.
+The `dsh-css-modules-inline` plugin now spells the virtual id relative to the repository root with forward slashes, `\0dsh-css:packages/client/<package>/src/.../X.module.css.mjs`, and its `load` hook resolves the id back against the repository root before it registers the watch dependency and reads the stylesheet. The prefix and the `.mjs` suffix that keeps the id away from tsdown's own CSS pipeline are unchanged, as are the compiled class map, the injected style tag, and the source map path transform. A stylesheet outside the repository has no location-free spelling (`../` segments, or an absolute path on another Windows drive), so `resolveId` fails the build with an error naming the file; no client package imports one today.
 
 ## Alternatives considered
 
@@ -20,6 +20,8 @@ The `dsh-css-modules-inline` plugin now spells the virtual id relative to the re
 
 **Use the bare import specifier as the id.** Rejected because two packages can import stylesheets with the same relative specifier; the id must stay unique per physical file.
 
+**Name a stylesheet outside the repository by a hash of its path.** Rejected because the hash still varies with the build location, and no client package imports such a stylesheet.
+
 ## Consequences
 
-Client bundles built from different checkouts carry the same region comments. A rebuild of all 34 client bundles on Windows produced 72 `dsh-css` regions, all repository-relative, and no bundle or source map contained the checkout path. `scripts/client-bundle-css.spec.ts` pins the repository-relative id for a real stylesheet and checks that `load` still watches the physical file; the test fails against the previous preset. The existing watch-graph tests in `client-bundle-css.spec.ts` and `client-bundle-purity.spec.ts` pass unchanged, including the case of a stylesheet outside the repository.
+Client bundles built from different checkouts carry the same region comments. A rebuild of all 34 client bundles on Windows produced 72 `dsh-css` regions, all repository-relative, and no bundle or source map contained the checkout path. `scripts/client-bundle-css.spec.ts` pins the repository-relative id for a real stylesheet, checks that `load` still watches the physical file, and checks that a stylesheet outside the repository is rejected; the first test fails against the previous preset. The watch-graph test in `client-bundle-purity.spec.ts` passes unchanged. A build that imported a CSS Module from outside the repository, which previously worked, now fails and must move the stylesheet into the repository.

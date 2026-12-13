@@ -4,7 +4,6 @@
  * ids are printed verbatim in the bundle's region comments, so they must not
  * carry the build machine's checkout path.
  */
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -31,29 +30,7 @@ function cssPlugin(): CssPlugin {
 }
 
 describe('client bundle CSS Modules', () => {
-  it('registers the source stylesheet as a watch dependency', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-client-css-watch-'))
-    try {
-      const stylesheet = join(root, 'Fixture.module.css')
-      const importer = join(root, 'index.ts')
-      await writeFile(stylesheet, '.root { color: red; }\n')
-      const plugin = cssPlugin()
-      const virtualId = plugin.resolveId?.('./Fixture.module.css', importer)
-      if (typeof virtualId !== 'string' || plugin.load === undefined) {
-        throw new Error('CSS Modules plugin hooks are incomplete')
-      }
-      const watched: string[] = []
-
-      const output = await plugin.load.call({ addWatchFile: id => watched.push(id) }, virtualId)
-
-      expect(watched).toEqual([stylesheet])
-      expect(output).toContain('data-plugin-css')
-    } finally {
-      await rm(root, { recursive: true, force: true })
-    }
-  })
-
-  it('names repository stylesheets by their repository-relative path', async () => {
+  it('names repository stylesheets by their repository-relative path and watches the physical file', async () => {
     const repositoryRoot = fileURLToPath(new URL('..', import.meta.url))
     const importer = join(repositoryRoot, 'packages/client/locale/src/client/LanguageRow.tsx')
     const stylesheet = join(repositoryRoot, 'packages/client/locale/src/client/LanguageRow.module.css')
@@ -64,9 +41,17 @@ describe('client bundle CSS Modules', () => {
     }
     const watched: string[] = []
 
-    await plugin.load.call({ addWatchFile: id => watched.push(id) }, virtualId)
+    const output = await plugin.load.call({ addWatchFile: id => watched.push(id) }, virtualId)
 
     expect(virtualId).toBe('\0dsh-css:packages/client/locale/src/client/LanguageRow.module.css.mjs')
     expect(watched).toEqual([stylesheet])
+    expect(output).toContain('data-plugin-css')
+  })
+
+  it('rejects a stylesheet outside the repository instead of naming it by a machine path', () => {
+    const plugin = cssPlugin()
+    const importer = join(tmpdir(), 'dsh-client-css-outside', 'index.ts')
+
+    expect(() => plugin.resolveId?.('./Fixture.module.css', importer)).toThrow(/outside the repository/)
   })
 })

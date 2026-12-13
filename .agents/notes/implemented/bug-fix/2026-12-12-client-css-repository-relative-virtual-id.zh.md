@@ -10,7 +10,7 @@ Status: implemented
 
 ## Decision
 
-`dsh-css-modules-inline` 插件现在以相对仓库根目录、使用正斜杠的形式书写虚拟 id，即 `\0dsh-css:packages/client/<package>/src/.../X.module.css.mjs`；其 `load` 钩子先把该 id 相对仓库根目录解析回物理路径，再注册监听依赖并读取样式表。前缀以及使 id 避开 tsdown 自身 CSS 管线的 `.mjs` 后缀保持不变，编译出的类名映射、注入的 style 标签和 source map 路径转换也保持不变。位于另一个 Windows 盘符上的样式表没有相对形式，仍保留其绝对写法。
+`dsh-css-modules-inline` 插件现在以相对仓库根目录、使用正斜杠的形式书写虚拟 id，即 `\0dsh-css:packages/client/<package>/src/.../X.module.css.mjs`；其 `load` 钩子先把该 id 相对仓库根目录解析回物理路径，再注册监听依赖并读取样式表。前缀以及使 id 避开 tsdown 自身 CSS 管线的 `.mjs` 后缀保持不变，编译出的类名映射、注入的 style 标签和 source map 路径转换也保持不变。位于仓库之外的样式表没有不含位置信息的写法（`../` 路径段，或另一个 Windows 盘符上的绝对路径），因此 `resolveId` 会以指明该文件的错误使构建失败；目前没有任何客户端包导入此类样式表。
 
 ## Alternatives considered
 
@@ -20,6 +20,8 @@ Status: implemented
 
 **使用原始导入说明符作为 id。** 被否决，因为两个包可能以相同的相对说明符导入样式表；id 必须对每个物理文件保持唯一。
 
+**以路径哈希命名仓库之外的样式表。** 被否决，因为该哈希仍随构建位置变化，而且没有任何客户端包导入此类样式表。
+
 ## Consequences
 
-从不同检出构建的客户端打包产物带有相同的 region 注释。在 Windows 上重新构建全部 34 个客户端打包产物，得到 72 处 `dsh-css` region，均为仓库相对路径，且没有任何打包产物或 source map 包含检出路径。`scripts/client-bundle-css.spec.ts` 为一个真实样式表固定了仓库相对 id，并检查 `load` 仍监听物理文件；该测试在之前的预设下会失败。`client-bundle-css.spec.ts` 与 `client-bundle-purity.spec.ts` 中现有的监听图测试未经修改即通过，其中包括样式表位于仓库之外的情形。
+从不同检出构建的客户端打包产物带有相同的 region 注释。在 Windows 上重新构建全部 34 个客户端打包产物，得到 72 处 `dsh-css` region，均为仓库相对路径，且没有任何打包产物或 source map 包含检出路径。`scripts/client-bundle-css.spec.ts` 为一个真实样式表固定了仓库相对 id，检查 `load` 仍监听物理文件，并检查仓库之外的样式表会被拒绝；第一个测试在之前的预设下会失败。`client-bundle-purity.spec.ts` 中的监听图测试未经修改即通过。此前可以从仓库之外导入 CSS Module 的构建现在会失败，必须把样式表移入仓库。

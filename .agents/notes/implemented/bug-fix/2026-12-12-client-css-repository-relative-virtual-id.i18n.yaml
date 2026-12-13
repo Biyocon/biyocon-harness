@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-12-12-client-css-repository-relative-virtual-id.md
-2026-12-12-client-css-repository-relative-virtual-id.md: da58690df2bc01d05a1b2a968a439c10ca7f8604
-2026-12-12-client-css-repository-relative-virtual-id.zh.md: b14ddb3aac4c6746c467430dfc6404195f17bf8e
+2026-12-12-client-css-repository-relative-virtual-id.md: fe3d6a0923bca24b11dd3099193dcf3b19533207
+2026-12-12-client-css-repository-relative-virtual-id.zh.md: 8774198253329a082eecf1197f95b27f5aba53e6

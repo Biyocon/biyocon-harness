@@ -10,7 +10,7 @@
  */
 import { readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
-import { basename, dirname, relative, resolve as resolvePath, sep } from 'node:path'
+import { basename, dirname, isAbsolute, relative, resolve as resolvePath, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { UserConfig } from 'tsdown'
 import { transform } from 'lightningcss'
@@ -276,12 +276,17 @@ function clientConfig(id: string, entry: string): UserConfig {
  * Spell a stylesheet's virtual id relative to the repository root. Rolldown
  * prints virtual ids verbatim in the bundle's //#region comments, so an
  * absolute path would publish the build machine's checkout location in every
- * client archive. A stylesheet on another Windows drive has no relative form
- * and keeps its absolute spelling.
+ * client archive. A stylesheet outside the repository has no location-free
+ * spelling (`../` segments or another Windows drive), so it fails the build.
  */
 function cssVirtualId(fileId: string): string {
-  const repositoryPath = relative(REPOSITORY_ROOT, fileId).split(sep).join('/')
-  return CSS_VIRTUAL_PREFIX + repositoryPath + CSS_VIRTUAL_SUFFIX
+  const repositoryPath = relative(REPOSITORY_ROOT, fileId)
+  if (repositoryPath === '' || repositoryPath === '..' || repositoryPath.startsWith(`..${sep}`) || isAbsolute(repositoryPath)) {
+    throw new Error(
+      `client bundle CSS Modules: "${fileId}" lies outside the repository; a CSS Module must live in the repository so its bundle id carries no machine path`,
+    )
+  }
+  return CSS_VIRTUAL_PREFIX + repositoryPath.split(sep).join('/') + CSS_VIRTUAL_SUFFIX
 }
 
 /** Map a virtual stylesheet id back to the physical file it names. */
