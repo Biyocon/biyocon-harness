@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-12-conductor-rc7-host-bundle.md
-2026-11-12-conductor-rc7-host-bundle.md: 4fc58b6359d9e59bbce1ee107206977bccf181dd
-2026-11-12-conductor-rc7-host-bundle.zh.md: 8c650cd7451d939805b12aef780284c56af1ad0c
+2026-11-12-conductor-rc7-host-bundle.md: bc2f1917d2e2204b008881f0923cc1501eaf2801
+2026-11-12-conductor-rc7-host-bundle.zh.md: c264a04c13be1efc8ca5be5df261b13f98df6651

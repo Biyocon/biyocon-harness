@@ -22,4 +22,4 @@ The resource relocation preserves the same stable request prefixes; editing cano
 
 ## Known Limitations and Deferred Work
 
-- This bundle supports rc.7 only. Clean packed-install stopgate 4a, pinned-upstream stopgate 4b and optional UI extraction follow separately. The package is not publicly released; installing it into another host does not prove compatibility.
+- This bundle supports rc.7 only. Clean packed-install stopgate 4a passed for 0.1.0-rc.7, which is distributed as a private installer kit from Biyocon/conductor-plugin. Pinned-upstream stopgate 4b and optional UI extraction follow separately. The package is not publicly released; installing it into another host does not prove compatibility.
