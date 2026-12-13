@@ -708,20 +708,21 @@ export function fixtureUserPrompts(fixtureText: string): string[] {
  * `{{sessionId}}`/`{{cwd}}` placeholders and rewrite the recorded cwd to the
  * scaffold's workspace. Idempotent, so a caller may realize early (e.g. to
  * price content exactly as the host will fold it) and still pass the result
- * through {@link seedSession}.
- * @param scaffold - the booted scaffold whose workspace the seed targets.
+ * through {@link seedSession}. Token-shaped text inside a supplied session id
+ * or workspace path remains literal.
+ * @param scaffold - the workspace the seed targets.
  * @param fixtureText - the committed seed fixture text.
  * @param id - the session id the seed is realized for.
  * @returns the realized fixture text.
  */
-export function realizeSeedFixture(scaffold: WebScaffold, fixtureText: string, id: string): string {
-  const realized = fixtureText
-    .split('{{sessionId}}').join(id)
-    .split('{{cwd}}').join(scaffold.workspaceCwd)
-  const fixtureCwd = (JSON.parse(realized.split('\n', 1)[0]!) as { cwd?: string }).cwd
-  return fixtureCwd === undefined
-    ? realized
-    : realized.split(fixtureCwd).join(scaffold.workspaceCwd)
+export function realizeSeedFixture(scaffold: Pick<WebScaffold, 'workspaceCwd'>, fixtureText: string, id: string): string {
+  const fixtureCwd = (JSON.parse(fixtureText.split('\n', 1)[0]!) as { cwd?: string }).cwd
+  const normalized = fixtureCwd === undefined || fixtureCwd === ''
+    ? fixtureText
+    : fixtureText.split(JSON.stringify(fixtureCwd).slice(1, -1)).join('{{cwd}}')
+  const escapedId = JSON.stringify(id).slice(1, -1).replaceAll('{{', '\\u007b\\u007b')
+  const escapedCwd = JSON.stringify(scaffold.workspaceCwd).slice(1, -1).replaceAll('{{', '\\u007b\\u007b')
+  return normalized.replace(/\{\{sessionId\}\}|\{\{cwd\}\}/g, token => token === '{{sessionId}}' ? escapedId : escapedCwd)
 }
 
 export async function seedSession(
