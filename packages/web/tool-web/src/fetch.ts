@@ -425,14 +425,10 @@ export function presentFetchResult(args: { url: string }, result: ToolResult): W
  *   `ToolDefinition.timeoutMs` for `@deepseek-ai/dsh-tool-call-timeout-policy` to enforce.
  * @param maxOutputChars - cap on the complete rendered tool output (see
  *   {@link formatFetchOutput}) and on source characters converted synchronously.
+ * @param searchEnabled - whether to register search-to-fetch guidance after
+ *   both tools are registered.
  */
-export function applyWebFetchTool(ctx: Context, timeoutMs: number, maxOutputChars: number): void {
-  ctx.systemPrompt.section({
-    name: 'tool:web_fetch',
-    order: 111,
-    text: 'Use the web_fetch tool to retrieve the content of a specific HTTP(S) URL (for example a result from web_search). It returns the page content decoded to text. Cite the URL as a markdown link when you use its content.',
-  })
-
+export function applyWebFetchTool(ctx: Context, timeoutMs: number, maxOutputChars: number, searchEnabled: boolean): void {
   ctx.tools.register(defineTool({
     name: 'web_fetch',
     description: 'Fetch the content of a specific HTTP(S) URL and return it decoded to text.',
@@ -492,4 +488,18 @@ export function applyWebFetchTool(ctx: Context, timeoutMs: number, maxOutputChar
     presentCall: presentFetchCall,
     presentResult: (args, result) => presentFetchResult(args, result),
   }))
+  ctx.systemPrompt.section({
+    name: 'tool:web_fetch',
+    order: 111,
+    requiresTools: ['web_fetch'],
+    text: 'Use the web_fetch tool to retrieve the content of a specific HTTP(S) URL. It returns the page content decoded to text. Cite the URL as a markdown link when you use its content.',
+  })
+  if (searchEnabled) {
+    ctx.systemPrompt.section({
+      name: 'tool:web_search:fetch',
+      order: 110.5,
+      requiresTools: ['web_search', 'web_fetch'],
+      text: 'Follow up with web_fetch when you need the full content of a specific result.',
+    })
+  }
 }
