@@ -6,7 +6,7 @@ Status: implemented
 
 ## 问题
 
-Conductor 插件已通过 [portable-bundle 提案](../../proposed/architecture/2026-11-11-portable-conductor-bundle.md) 的 stopgate 4a，以及基于 `e7f3918e214e509a9e8e453e751bd9e085407c2d` 构建的干净候选版本的离线交付验收，但它还没有发行方式。它的四个包依赖 27 个 Harness 核心包，每个包都使用 Biyocon 在 npm 上并不拥有的 `@deepseek-ai/*` 名称，而且 #121–#124 中的修复只存在于本分叉中。所有者决定插件独立发布，从单独的插件仓库发布，而不是向上游 deepseek-harness 提交；CustomAgents 等其他项目应适配 Conductor 的公开接口，而不是反过来。
+Conductor 插件已通过 [portable-bundle 提案](../../proposed/architecture/2026-11-11-portable-conductor-bundle.md) 的 stopgate 4a，以及基于 `e7f3918e214e509a9e8e453e751bd9e085407c2d` 构建的干净候选版本的离线交付验收，但它还没有发行方式。它的四个包依赖 27 个 Harness 核心包，每个包都使用 Biyocon 在 npm 上并不拥有的 `@deepseek-ai/*` 名称，而且它的 Windows 存储、只读配置启动、客户端构建路径和 `conductor-ralph` 协议修复只存在于本分叉中。所有者决定插件独立发布，从单独的插件仓库发布，而不是向上游 deepseek-harness 提交；CustomAgents 等其他项目应适配 Conductor 的公开接口，而不是反过来。
 
 ## 决策
 
@@ -14,13 +14,13 @@ Conductor 0.1.0-rc.7 作为预发布版本发布在私有仓库 [Biyocon/conduct
 
 发布资产是一个 Windows x64 套件，逐字节复现已验收的安装。它包含已验收候选版本的 539 个归档（200 个由合并提交重新构建，339 个外部归档保持不变）、回环 registry 的索引与服务端、随附的 pnpm 11.7.0，以及作为模板的安装锁文件和配置文件锁文件，其中只有安装根目录和 registry 地址是占位符。安装程序依据 `SHA256SUMS.txt` 校验套件中的每个文件，通过仅限回环的 registry 提供归档，以冻结锁文件和 `--ignore-scripts` 进行安装，用打包的 CLI 预置 `conductor-4a` 配置，并写出一个启动器，为插件设置独立的 `DSH_HOME` 并禁用遥测。它不下载任何内容，也从不触碰默认的 `~/.dsh`。插件的 dsh home 位于安装目录的 `dsh-home` 子目录中，因为已验收的配置锁文件以相对于它的路径引用套件归档。
 
-Windows x64 受支持。Linux 为实验性，仅由 CI 覆盖：它尚未通过端到端验收，质量命令的 Landlock 沙箱路径也未在隔离机器中验证。macOS 不受支持。[Council 建议回执提案](../../proposed/feature/2026-12-06-conductor-atomic-council-advice-receipts.md) 不属于本次发布。与 4a 的预置文件相比，恰好有两个预置文件不同，即 #124 中的 `conductor-ralph` 协议及其资产清单；交付接收端只接受这两个文件及其已提交的哈希。
+Windows x64 受支持。Linux 为实验性，仅由 CI 覆盖：它尚未通过端到端验收，质量命令的 Landlock 沙箱路径也未在隔离机器中验证。macOS 不受支持。[Council 建议回执提案](../../proposed/feature/2026-12-06-conductor-atomic-council-advice-receipts.md) 不属于本次发布。与 4a 的预置文件相比，恰好有两个预置文件不同，即已限定边界的 `conductor-ralph` 协议及其资产清单；交付接收端只接受这两个文件及其已提交的哈希。
 
 ## 已考虑的替代方案
 
 **通过 deepseek-harness 向上游发布。** 被所有者否决：插件必须能够独立发布，并可供其他宿主使用。
 
-**以当前名称把这些包发布到 npm。** 不可行，因为 Biyocon 并不拥有 `@deepseek-ai` 作用域，而且仅存在于分叉中的修复与上游版本不一致。
+**以当前名称把这些包发布到 npm。** 不可行。本仓库继承自上游的发布工作流使用 `NPM_TOKEN` 把 `@deepseek-ai/*` 名称发布到公共 npm registry；本分叉没有该密钥，也没有向这个归 DeepSeek 所有的作用域发布的权限，而且仅存在于分叉中的修复与那里发布的上游版本不一致。
 
 **把所有包重命名到自有作用域并发布到 npm。** 推迟。这涉及 30 多个包并需要新的验收，而且 portable-bundle 提案把公开发布与自有名称、许可证、来源与密钥审计以及宿主兼容性矩阵绑定在一起。
 

@@ -34,4 +34,4 @@ Biyocon 为新 profile 显式选择宿主 bundle。安装方提供的通用拆�
 
 ## 后果
 
-打包的 preset 与现有不可用运行回放通过真实 Loader 组合及可运行的无密钥快照验证。本次交付不声称完成外部干净安装；读取前事件注册及停止门禁 4a/4b 仍由[可移植 bundle 提案](../../proposed/architecture/2026-11-11-portable-conductor-bundle.md)规定，该提案保持 proposed。UI 拆分、适配器、v6、锁与公开发布仍单独处理。此后 stopgate 4a 已通过，0.1.0-rc.7 作为私有发布套件发布；参见[发布套件说明](../process/2026-12-13-conductor-plugin-release-kit.md)。
+打包的 preset 与现有不可用运行回放通过真实 Loader 组合及可运行的无密钥快照验证。本次交付不声称完成外部干净安装；读取前事件注册及停止门禁 4a/4b 仍由[可移植 bundle 提案](../../proposed/architecture/2026-11-11-portable-conductor-bundle.md)规定，该提案保持 proposed。UI 拆分、适配器、v6、锁与公开发布仍单独处理。0.1.0-rc.7 已通过 stopgate 4a，并作为私有发布套件发布；参见[发布套件说明](../process/2026-12-13-conductor-plugin-release-kit.md)。

@@ -6,7 +6,7 @@ English | [中文](2026-12-13-conductor-plugin-release-kit.zh.md)
 
 ## Problem
 
-The Conductor plugin passed stopgate 4a of the [portable-bundle proposal](../../proposed/architecture/2026-11-11-portable-conductor-bundle.md) and the offline delivery acceptance of a clean candidate built from `e7f3918e214e509a9e8e453e751bd9e085407c2d`, but it had no distribution. Its four packages depend on 27 Harness core packages, every package carries an `@deepseek-ai/*` name that Biyocon does not own on npm, and the fixes in #121–#124 exist only in this fork. The owner decided that the plugin is released on its own, from a separate plugin repository rather than upstream to deepseek-harness, and that other projects such as CustomAgents adapt to Conductor's public interfaces rather than the reverse.
+The Conductor plugin passed stopgate 4a of the [portable-bundle proposal](../../proposed/architecture/2026-11-11-portable-conductor-bundle.md) and the offline delivery acceptance of a clean candidate built from `e7f3918e214e509a9e8e453e751bd9e085407c2d`, but it had no distribution. Its four packages depend on 27 Harness core packages, every package carries an `@deepseek-ai/*` name that Biyocon does not own on npm, and its Windows storage, read-only profile boot, client build-path and `conductor-ralph` protocol fixes exist only in this fork. The owner decided that the plugin is released on its own, from a separate plugin repository rather than upstream to deepseek-harness, and that other projects such as CustomAgents adapt to Conductor's public interfaces rather than the reverse.
 
 ## Decision
 
@@ -14,13 +14,13 @@ Conductor 0.1.0-rc.7 is published as a prerelease in the private repository [Biy
 
 The release asset is one Windows x64 kit that reproduces the accepted installation byte for byte. It carries the 539 archives of the accepted candidate (200 rebuilt from the merged commit, 339 external archives unchanged), the loopback registry index and server, the bundled pnpm 11.7.0, and the installation and profile lockfiles as templates in which only the install root and the registry address are placeholders. The installer verifies every kit file against `SHA256SUMS.txt`, serves the archives through a loopback-only registry, installs with frozen lockfiles and `--ignore-scripts`, provisions the `conductor-4a` profile with the packed CLI, and writes a launcher that sets the plugin's own `DSH_HOME` and disables telemetry. It downloads nothing and never touches the default `~/.dsh`. The plugin's dsh home lives in the install folder's `dsh-home` subfolder, because the accepted profile lockfile refers to the kit archives by a path relative to it.
 
-Windows x64 is supported. Linux is experimental and covered by CI only: it has not been accepted end to end, and the Landlock sandbox path for quality commands has not been exercised in an isolated machine. macOS is not supported. The [Council advice-receipt proposal](../../proposed/feature/2026-12-06-conductor-atomic-council-advice-receipts.md) is not part of the release. Relative to the 4a presets, exactly two preset files differ, the `conductor-ralph` protocol and its asset manifest from #124; the delivery receiver accepts only those two files with their committed hashes.
+Windows x64 is supported. Linux is experimental and covered by CI only: it has not been accepted end to end, and the Landlock sandbox path for quality commands has not been exercised in an isolated machine. macOS is not supported. The [Council advice-receipt proposal](../../proposed/feature/2026-12-06-conductor-atomic-council-advice-receipts.md) is not part of the release. Relative to the 4a presets, exactly two preset files differ, the bounded `conductor-ralph` protocol and its asset manifest; the delivery receiver accepts only those two files with their committed hashes.
 
 ## Alternatives considered
 
 **Release upstream through deepseek-harness.** Rejected by the owner: the plugin must be releasable on its own and usable by other hosts.
 
-**Publish the packages to npm under their current names.** Not possible, because Biyocon does not own the `@deepseek-ai` scope, and the fork-only fixes would not match upstream versions.
+**Publish the packages to npm under their current names.** Not possible. The repository's release workflow, inherited from upstream, publishes the `@deepseek-ai/*` names to the public npm registry with an `NPM_TOKEN`; this fork has no such secret and no publish rights to that DeepSeek-owned scope, and the fork-only fixes would not match the upstream versions published there.
 
 **Rename every package to an owned scope and publish to npm.** Deferred. It touches more than 30 packages and needs a new acceptance, and the portable-bundle proposal ties a public release to owned names, license, provenance and secret audits and a host compatibility matrix.
 
