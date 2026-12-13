@@ -34,11 +34,11 @@ describe('ProjectionValueStore semantics', () => {
 
   it('applies frames last-wins by seq: replayed and stale frames drop', () => {
     const store = new ProjectionValueStore()
-    store.apply('test/marks', { marks: ['a'] }, 5)
-    store.apply('test/marks', { marks: ['a', 'b'] }, 9)
+    expect(store.apply('test/marks', { marks: ['a'] }, 5)).toBe(true)
+    expect(store.apply('test/marks', { marks: ['a', 'b'] }, 9)).toBe(true)
     expect(store.get('test/marks')).toEqual({ marks: ['a', 'b'] })
-    store.apply('test/marks', { marks: ['stale'] }, 5)
-    store.apply('test/marks', { marks: ['equal'] }, 9)
+    expect(store.apply('test/marks', { marks: ['stale'] }, 5)).toBe(false)
+    expect(store.apply('test/marks', { marks: ['equal'] }, 9)).toBe(false)
     expect(store.get('test/marks')).toEqual({ marks: ['a', 'b'] })
   })
 
