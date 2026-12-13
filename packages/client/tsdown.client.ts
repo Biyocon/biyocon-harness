@@ -10,7 +10,7 @@
  */
 import { readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
-import { basename, dirname, relative, resolve as resolvePath, sep } from 'node:path'
+import { basename, dirname, isAbsolute, relative, resolve as resolvePath, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { UserConfig } from 'tsdown'
 import { transform } from 'lightningcss'
@@ -227,12 +227,11 @@ function clientConfig(id: string, entry: string): UserConfig {
       name: 'dsh-css-modules-inline',
       resolveId(source: string, importer: string | undefined) {
         if (!source.endsWith('.module.css')) return null
-        const abs = importer !== undefined ? sourceAssetPath(source, importer) : source
-        return CSS_VIRTUAL_PREFIX + abs + CSS_VIRTUAL_SUFFIX
+        return cssVirtualId(importer !== undefined ? sourceAssetPath(source, importer) : source)
       },
       async load(virtualId: string) {
         if (!virtualId.startsWith(CSS_VIRTUAL_PREFIX)) return null
-        const fileId = virtualId.slice(CSS_VIRTUAL_PREFIX.length, -CSS_VIRTUAL_SUFFIX.length)
+        const fileId = cssFileId(virtualId)
         // The virtual id otherwise hides the physical stylesheet from Rolldown's watch graph.
         this.addWatchFile(fileId)
         const source = await readFile(fileId)
@@ -271,6 +270,28 @@ function clientConfig(id: string, entry: string): UserConfig {
       intro: 'var module = { exports: {} }; var exports = module.exports;',
     },
   }
+}
+
+/**
+ * Spell a stylesheet's virtual id relative to the repository root. Rolldown
+ * prints virtual ids verbatim in the bundle's //#region comments, so an
+ * absolute path would publish the build machine's checkout location in every
+ * client archive. A stylesheet outside the repository has no location-free
+ * spelling (`../` segments or another Windows drive), so it fails the build.
+ */
+function cssVirtualId(fileId: string): string {
+  const repositoryPath = relative(REPOSITORY_ROOT, fileId)
+  if (repositoryPath === '' || repositoryPath === '..' || repositoryPath.startsWith(`..${sep}`) || isAbsolute(repositoryPath)) {
+    throw new Error(
+      `client bundle CSS Modules: "${fileId}" lies outside the repository; a CSS Module must live in the repository so its bundle id carries no machine path`,
+    )
+  }
+  return CSS_VIRTUAL_PREFIX + repositoryPath.split(sep).join('/') + CSS_VIRTUAL_SUFFIX
+}
+
+/** Map a virtual stylesheet id back to the physical file it names. */
+function cssFileId(virtualId: string): string {
+  return resolvePath(REPOSITORY_ROOT, virtualId.slice(CSS_VIRTUAL_PREFIX.length, -CSS_VIRTUAL_SUFFIX.length))
 }
 
 /** Resolve an emitted JS asset import against its source-tree counterpart. */
