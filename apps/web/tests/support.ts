@@ -66,13 +66,14 @@ export function probeFreePort(): Promise<number> {
  * product's other half of the same route) is covered by
  * workspace-management.e2e.ts. The default name 'workspace' keeps the session
  * header cwd at <root>/workspace, the materialization proof several scenarios
- * assert.
+ * assert. The staged directory gets a workspace-local `.git` marker before the
+ * picker opens.
  * @param page - the page under test.
  * @param root - host directory the workspace folder is staged in (the scaffold's `workspaceCwd`).
  * @param name - folder name staged and adopted as the workspace.
  */
 export async function connectFreshWorkspace(page: Page, root: string, name = 'workspace'): Promise<void> {
-  mkdirSync(join(root, name), { recursive: true })
+  mkdirSync(join(root, name, '.git'), { recursive: true })
   await page.getByRole('textbox', { name: 'Choose workspace' }).click()
   const dialog = page.getByRole('dialog', { name: 'Select Workspace Directory' })
   await dialog.waitFor({ timeout: 10_000 })
@@ -90,13 +91,14 @@ export async function connectFreshWorkspace(page: Page, root: string, name = 'wo
 /**
  * {@link connectFreshWorkspace} with the Danish browser locale: the
  * English helper's anchors assume the locale every other scenario boots, so a
- * scenario that deliberately keeps da needs the localized picker copy.
+ * scenario that deliberately keeps da needs the localized picker copy. The
+ * staged directory gets a workspace-local `.git` marker before the picker opens.
  * @param page - the browser page under test.
  * @param root - workspace parent directory.
  * @param name - directory created under `root` and connected.
  */
 export async function connectFreshWorkspaceDa(page: Page, root: string, name = 'workspace'): Promise<void> {
-  mkdirSync(join(root, name), { recursive: true })
+  mkdirSync(join(root, name, '.git'), { recursive: true })
   await page.getByRole('textbox', { name: 'Vælg arbejdsområde' }).click()
   const dialog = page.getByRole('dialog', { name: 'Vælg arbejdsområdets mappe' })
   await dialog.waitFor({ timeout: 10_000 })
