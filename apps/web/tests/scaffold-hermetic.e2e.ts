@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
 import type {} from '@deepseek-ai/dsh-skill'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, type GenerateOptions } from '@deepseek-ai/dsh-llm'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-agent-presets'
 import { launchWebScaffold, type WebScaffold } from './scaffold.ts'
@@ -22,6 +22,12 @@ it('confines preset instructions to the synthetic workspace while retaining proj
     })
     await writeFile(join(scaffold.workspaceCwd, 'AGENTS.md'), 'SYNTHETIC_PROJECT_INSTRUCTIONS_REMAIN_ACTIVE')
     const ctx = scaffold.ctx
+    // Observe the exact request at the model boundary, ahead of the replay adapter.
+    const requests: GenerateOptions[] = []
+    const stopCapture = ctx.on('llm/stream', (options: GenerateOptions, next) => {
+      requests.push(options)
+      return next()
+    }, { global: true, prepend: true })
     const handle = await ctx.agents.create({
       sessionId: SessionId('hermetic-instructions'),
       meta: { cwd: scaffold.workspaceCwd, agentPreset: 'standard' },
@@ -31,11 +37,13 @@ it('confines preset instructions to the synthetic workspace while retaining proj
     try {
       handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Reply exactly MINIMAL_PRESET_REQUEST_OK and stop.' }], source: { kind: 'user' } }))
       await handle.agent.whenIdle()
-      const events = JSON.stringify(handle.agent.session.events)
-      expect(events).not.toContain('SYNTHETIC_ANCESTOR_MUST_NOT_ENTER_MODEL')
-      expect(events).toContain('SYNTHETIC_PROJECT_INSTRUCTIONS_REMAIN_ACTIVE')
-      expect(handle.agent.session.events.some(event => event.type === 'request/header')).toBe(true)
+      expect(JSON.stringify(handle.agent.session.events)).not.toContain('SYNTHETIC_ANCESTOR_MUST_NOT_ENTER_MODEL')
+      expect(requests.length).toBeGreaterThan(0)
+      const sent = JSON.stringify(requests.map(request => ({ system: request.system, messages: request.messages })))
+      expect(sent).not.toContain('SYNTHETIC_ANCESTOR_MUST_NOT_ENTER_MODEL')
+      expect(sent).toContain('SYNTHETIC_PROJECT_INSTRUCTIONS_REMAIN_ACTIVE')
     } finally {
+      stopCapture()
       await handle.dispose()
     }
   } finally {

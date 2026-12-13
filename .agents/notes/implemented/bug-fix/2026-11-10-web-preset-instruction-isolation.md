@@ -22,4 +22,4 @@ The [browser-lane note](../testing/2026-07-24-web-gui-browser-e2e-lane.md) retai
 
 ## Consequences
 
-The assembled regression runs an actual replayed model turn below a synthetic ancestor containing `.git` and `AGENTS.md`. It rejects the ancestor sentinel and requires the workspace sentinel in logged context, proving isolation without disabling the real preset loader. Test temp-root environment variables are restored after the scaffold closes. No private instruction contents or owner sessions enter fixtures or committed logs. A scenario requiring Git operations must initialize a real repository inside the owned workspace.
+Preset instruction discovery in browser replay stops at the owned workspace marker, so ancestor project instructions cannot enter replay requests, while synthetic project instructions in the workspace stay model-visible and the real preset loader stays enabled. Test temp-root environment variables are restored after the scaffold closes. No private instruction contents or owner sessions enter fixtures or committed logs. A scenario requiring Git operations must initialize a real repository inside the owned workspace.
