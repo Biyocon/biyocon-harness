@@ -52,6 +52,10 @@ Canonical [roles](../../../conductor/README.md) and [specialist protocol](../../
 
 Record format 5 stores immutable admission, captured source contents/provenance, evaluated/skipped gates, pending repair returns, report versions, challenges, audits and the final report verdict. The parser replays the admitted causal route and checks material/candidate/challenge/audit hashes, references, per-gate counts, terminal state and incompatible execution fields. Old formats, including version 4, are rejected explicitly without migration or compatibility aliases. Admission and each transition are checkpointed before subsequent dispatch. The existing `conductor/checkpoint` carries complete run JSON; [owner escalation](2026-10-30-conductor-owner-escalation-resumption.md) additionally records required owner events and same-run answers. Analysis clarification can resume only through that host controller, remains read-only and cannot become implementation or Gate C approval.
 
+### Shared request and rework rules
+
+The `conductor` tool and any other host check a new-run request with `prepareRunRequest` and `admitRunRequest` from the engine, so an analysis without measurable acceptance criteria is rejected before a run id is minted. `analysisReworkTarget` is the one rule for where analysis rework returns; the live driver, critic validation, gate recording and the durable-history parser all call it. Engine tests cover the request validators and every target, and the existing tool test pins that a rejected request saves no checkpoint and starts no specialist.
+
 ## Alternatives considered
 
 **A: Conductor proposes, code admits.** Selected by the owner. It reuses existing context and mandatory routing without an extra classifier, protocol or authority channel. Deterministic input checks and subsequent specialist assessment remain separate.
