@@ -16,7 +16,7 @@
  * @module @deepseek-ai/dsh-acp-snapshot/harness
  */
 
-import { cp, mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+import { cp, lstat, mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import { existsSync, realpathSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
@@ -252,7 +252,9 @@ export async function runScenario(input: InputScript, opts: RunOptions): Promise
       await cp(opts.workspaceDir, cwd, { recursive: true })
     }
     const marker = join(cwd, '.git')
-    if (!existsSync(marker)) await mkdir(marker)
+    // lstat, not existsSync: a copied dangling .git symlink still occupies the path.
+    // Any other lstat failure resurfaces from mkdir.
+    if (!await lstat(marker).then(() => true, () => false)) await mkdir(marker)
     await opts.prepareWorkspace?.(cwd)
     const env: NodeJS.ProcessEnv = {
       ...opts.env,

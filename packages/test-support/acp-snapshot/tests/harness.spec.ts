@@ -557,6 +557,28 @@ describe('runScenario', () => {
     })
   })
 
+  it('preserves a dangling project marker symlink copied from the fixture', async (test) => {
+    const { dir, fixtureFile } = await scenario({})
+    const workspaceDir = join(dir, 'workspace')
+    const { lstat, mkdir, readlink, symlink } = await import('node:fs/promises')
+    await mkdir(workspaceDir)
+    try {
+      await symlink('missing-gitdir', join(workspaceDir, '.git'))
+    } catch (error) {
+      // Unprivileged Windows hosts cannot create symlinks; POSIX CI covers this.
+      if ((error as NodeJS.ErrnoException).code === 'EPERM') test.skip()
+      throw error
+    }
+    await runScenario({ steps: boot }, {
+      agent: AGENT, mode: 'replay', fixtureFile, workspaceDir,
+      prepareWorkspace: async (cwd) => {
+        const marker = join(cwd, '.git')
+        expect((await lstat(marker)).isSymbolicLink()).toBe(true)
+        expect(await readlink(marker)).toContain('missing-gitdir')
+      },
+    })
+  })
+
   it('creates the generated workspace under an explicit parent', { timeout: 20_000 }, async () => {
     const { fixtureFile } = await scenario({})
     const workspaceParent = await mkdtemp(join(tmpdir(), 'acp-snap-parent-'))

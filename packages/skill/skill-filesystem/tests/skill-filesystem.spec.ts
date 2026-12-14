@@ -223,7 +223,12 @@ describe('FileSystemSkillProvider', () => {
     try {
       expect((await ctx.skills.list({ cwd: project })).map(skill => skill.name)).toEqual(['fallback-root'])
     } finally {
-      await ctx.fiber.dispose()
+      try {
+        await ctx.fiber.dispose()
+      } finally {
+        await rm(home, { recursive: true, force: true })
+        await rm(project, { recursive: true, force: true })
+      }
     }
   })
 
