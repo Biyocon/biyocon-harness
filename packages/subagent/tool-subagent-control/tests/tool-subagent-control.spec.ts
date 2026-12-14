@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -84,6 +84,9 @@ async function cleanupFixtures(removeRoot: (root: string) => void = removeFixtur
 }
 
 afterEach(() => cleanupFixtures())
+// A teardown failure retains its owners; retry before the next test so it cannot
+// start beside a still-open fixture, and fail that test if cleanup still fails.
+beforeEach(() => cleanupFixtures())
 
 async function setupWith(adapter: MockAdapter | GatedAdapter) {
   const ctx = fixtureContext()
