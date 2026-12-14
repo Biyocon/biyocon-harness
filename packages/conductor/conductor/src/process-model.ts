@@ -38,7 +38,7 @@ export type ConductorReworkOutcome =
   | { kind: 'rework'; target: ConductorStage; repairReturns: RepairReturn[] }
   | { kind: 'escalate' }
 
-/** One defect class a step can report and the driver's outcome for it. */
+/** One defect class a step can report and the driver's outcome for it while the gate's rework limit lasts. */
 export interface ConductorReworkEdge {
   defect: DefectClass
   outcome: ConductorReworkOutcome
@@ -76,6 +76,8 @@ export interface ConductorProcessModel {
   gates: { stage: ConductorStage; gate: GateId }[]
   /** A structurally invalid output returns to its own stage as a report defect; an authority violation escalates. */
   invalidOutput: 'report-rework-to-same-stage'
+  /** Run state that escalates instead of following a rework edge: an exhausted per-gate rework limit or a critical critic finding. */
+  escalatesInstead: ('rework-limit-exhausted' | 'critical-critic-finding')[]
   /** Ralph runs only as the Headsman's subordinate loop and owns no gate. */
   subordinateLoops: { owner: ConductorStage; stage: ConductorStage }[]
   profiles: ConductorProcessDescription[]
@@ -187,6 +189,7 @@ export function conductorProcessModel(): ConductorProcessModel {
     recordFormatVersion: CONDUCTOR_PROCESS_RECORD_FORMAT,
     gates: GATED_STAGES.map(stage => ({ stage, gate: gate(stage) })),
     invalidOutput: 'report-rework-to-same-stage',
+    escalatesInstead: ['rework-limit-exhausted', 'critical-critic-finding'],
     subordinateLoops: [{ owner: 'headsman', stage: 'ralph' }],
     profiles: conductorProcessProfiles().map(describeConductorProcess),
   }

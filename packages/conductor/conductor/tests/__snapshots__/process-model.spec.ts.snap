@@ -2,6 +2,10 @@
 
 exports[`Conductor process model > describes record format 5 and changes only with a version decision 1`] = `
 {
+  "escalatesInstead": [
+    "rework-limit-exhausted",
+    "critical-critic-finding",
+  ],
   "gates": [
     {
       "gate": "A",

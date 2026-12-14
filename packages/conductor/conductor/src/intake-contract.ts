@@ -108,7 +108,8 @@ export function conductorIntakeContract(): ConductorIntakeContract {
   return structuredClone({
     version: CONDUCTOR_INTAKE_CONTRACT_VERSION,
     instruction: { choose: CHOOSE, sources: SOURCES },
-    selection: { ...SELECTION_PARAMETERS, ...SOURCE_PARAMETERS },
+    // A selection always starts a new run, so its rationale is required; the tool also resumes runs and keeps it optional.
+    selection: { ...SELECTION_PARAMETERS, rationale: { ...SELECTION_PARAMETERS.rationale, required: true }, ...SOURCE_PARAMETERS },
     runRequest: CONDUCTOR_RUN_REQUEST_PARAMETERS,
   }) as ConductorIntakeContract
 }

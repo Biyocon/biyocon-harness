@@ -35,8 +35,11 @@ describe('Conductor intake contract', () => {
 
   it('returns instruction text and a fresh copy', () => {
     const contract = conductorIntakeContract()
-    expect(contract.instruction.choose).toMatch(/acceptanceCriteria/)
-    expect(contract.instruction.sources).toMatch(/materialFiles/)
+    expect(contract.instruction.choose).toContain('Analysis requires deliverable answer or recommendations and at least one measurable acceptanceCriteria item.')
+    expect(contract.instruction.choose).toContain('entry detective, strategist or devils-advocate, with an intake rationale')
+    expect(contract.instruction.sources).toContain('never inspect files before this call or invent source ids')
+    expect(contract.instruction.sources).toContain('Scope and plan sources must reference current-request or those material paths.')
+    expect(contract.selection).toMatchObject({ rationale: { required: true } })
     delete contract.runRequest.objective
     expect(conductorIntakeContract().runRequest).toHaveProperty('objective')
   })

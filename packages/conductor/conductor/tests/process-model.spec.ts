@@ -26,6 +26,7 @@ describe('Conductor process model', () => {
     first.profiles[0]!.route.pop()
     expect(conductorProcessModel().profiles[0]!.route).toHaveLength(7)
     expect(first.subordinateLoops).toEqual([{ owner: 'headsman', stage: 'ralph' }])
+    expect(first.escalatesInstead).toEqual(['rework-limit-exhausted', 'critical-critic-finding'])
   })
 
   it('escalates implementation Gate G defects other than a report defect', () => {
