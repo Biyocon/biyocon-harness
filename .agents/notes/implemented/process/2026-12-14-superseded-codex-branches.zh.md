@@ -20,6 +20,11 @@ Status: implemented
 | `codex/critic-catalog-settlement` | master：其浏览器测试已单独合入；扣住响应的证据记录在[分析 critic 笔记](../feature/2026-10-28-conductor-analysis-critic.md)中。 |
 | `codex/prompt-tool-requirements` | master：仅为有效作用域内的工具提供工具指引。 |
 | `codex/acp-persisted-wait-diagnostics` | master：仅持久状态等待诊断修复。 |
+| `codex/native-fixture-isolation` | master：测试 fixture 中有界的指令与技能项目发现。 |
+| `codex/locale-independent-ordering` | master：序数回放标识与隔离的 ACP 快照工作区。 |
+| `codex/acp-goal-startup-diagnostics` | master：ACP goal 快照中固定的 SQLite 启动诊断。 |
+| `codex/subagent-settlement-diagnostics` | master：失败时仍可检查的子代理结算断言。 |
+| `codex/subagent-control-fixture-lifecycle` | master：subagent-control fixture 在删除临时数据前先关闭其所有者。 |
 
 所有者决定了两个例外。合入 `codex/acp-persisted-wait-diagnostics` 的 Detective 搜索分页和已保存捕获索引不在 master 上；它们与 Detective token 预算一起等待共享的 v6 设计，在该设计获批之前，任何分支都不得合入它们。`codex/conductor-cost-benchmark` 只包含测量证据；其 pull request 已关闭，因 v6 设计复用其数据而保留该分支。
 
