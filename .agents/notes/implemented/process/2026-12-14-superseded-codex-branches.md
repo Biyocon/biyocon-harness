@@ -20,6 +20,11 @@ The branches below are superseded. They remain on the fork only as history. Do n
 | `codex/critic-catalog-settlement` | Master: its browser test landed separately; the held-response evidence lives in the [analysis critic note](../feature/2026-10-28-conductor-analysis-critic.md). |
 | `codex/prompt-tool-requirements` | Master: tool guidance only for tools in the effective scope. |
 | `codex/acp-persisted-wait-diagnostics` | Master: the persisted-wait diagnostics fix only. |
+| `codex/native-fixture-isolation` | Master: bounded instruction and skill project discovery in test fixtures. |
+| `codex/locale-independent-ordering` | Master: ordinal replay identities and isolated ACP snapshot workspaces. |
+| `codex/acp-goal-startup-diagnostics` | Master: SQLite startup diagnostics pinned in ACP goal snapshots. |
+| `codex/subagent-settlement-diagnostics` | Master: subagent settlement assertions that stay inspectable when they fail. |
+| `codex/subagent-control-fixture-lifecycle` | Master: subagent-control fixtures close their owners before scratch data is removed. |
 
 The owner decided two exceptions. The Detective search pages and saved-capture index that were merged into `codex/acp-persisted-wait-diagnostics` are not on master; they wait for the shared v6 design together with the Detective token budget, and no branch may land them before that design is approved. `codex/conductor-cost-benchmark` holds measurement evidence only; its pull request is closed, and the branch is kept because the v6 design reuses its figures.
 
