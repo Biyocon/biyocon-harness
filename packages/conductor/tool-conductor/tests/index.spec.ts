@@ -823,6 +823,19 @@ describe('dsh-tool-conductor unit boundary', () => {
     expect((await execute(ctx, baseArgs, parent)).isError).toBe(false)
   })
 
+  it('builds its description and new-run parameters from the engine intake contract', async () => {
+    const { ctx } = await setup()
+    const schema = ctx.tools.schemas().find(item => item.name === 'conductor')!
+    const contract = ConductorPresentation.conductorIntakeContract()
+    expect(schema.description).toContain(contract.instruction.choose)
+    expect(schema.description).toContain(contract.instruction.sources)
+    const properties = (schema.parameters as { properties: Record<string, { description?: string }> }).properties
+    expect(Object.keys(properties)).toEqual([...Object.keys(contract.runRequest), 'runId'])
+    for (const [key, spec] of Object.entries(contract.runRequest)) {
+      expect(properties[key]?.description).toBe((spec as { description?: string }).description)
+    }
+  })
+
   it('validates model authority fields even when a host invokes the tool callback directly', async () => {
     const { ctx, parent } = await setup()
     const tool = ctx.tools.get('conductor')!

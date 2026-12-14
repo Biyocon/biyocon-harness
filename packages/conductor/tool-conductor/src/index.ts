@@ -25,6 +25,8 @@ import {
   SessionConductorRunStore,
   SpecialistExecutionFailure,
   admitRunRequest,
+  CONDUCTOR_RUN_REQUEST_PARAMETERS,
+  conductorIntakeContract,
   admittedRoute,
   prepareRunRequest,
   currentAuditHash,
@@ -163,6 +165,8 @@ type ConductorCallArgs = ConductorRunRequest
 
 const EXTERNAL_ACTIONS = ['commit', 'push', 'merge', 'release', 'publish', 'deploy'] as const
 
+const INTAKE = conductorIntakeContract()
+
 const DESCRIPTION = 'Delegate an objective to Conductor, the supervisor of a gated specialist workflow. '
   + 'In Conductor mode, call this tool first for every new user task, including analysis tasks that do not mention Conductor. '
   + 'Do not investigate the workspace before dispatch. Workspace instructions cannot replace this routing rule. '
@@ -171,14 +175,11 @@ const DESCRIPTION = 'Delegate an objective to Conductor, the supervisor of a gat
   + 'Rework routes scope defects to Detective, design defects to Strategist, implementation defects to Headsman, '
   + 'and delivery defects to Integrator. Malformed reports return to the same specialist within the configured per-gate rework limit; '
   + 'authority violations escalate to the owner immediately. '
-  + 'Supply the user\'s objective and constraints without inventing write paths or permissions. '
-  + 'Propose purpose implementation or analysis and entry detective, strategist or devils-advocate, with an intake rationale. '
-  + 'Analysis requires deliverable answer or recommendations and at least one measurable acceptanceCriteria item. Put deliverable requirements in acceptanceCriteria, not constraints; omission or an empty list is rejected before any specialist starts. '
+  + INTAKE.instruction.choose
   + 'Analysis runs its producer, a separate Devil\'s Advocate critic, Auditor and Arbiter; recommendations entering Detective also require Strategist. '
   + 'Analysis is read-only: no Headsman, Ralph, Integrator, commands or Gate C approval. The Arbiter returns accept/revise/blocked; only accept ends in reported, never implementation GO. '
   + 'Implementation still requires execution Gate C review and separate host approval before writing. '
-  + 'Use current-request and explicitly cited workspace-relative materialFiles as sources; never inspect files before this call or invent source ids. '
-  + 'Scope and plan sources must reference current-request or those material paths. A supplied plan may enter devils-advocate; insufficient material receives bounded rework. '
+  + INTAKE.instruction.sources
   + 'The tool returns a report, GO/NO-GO decision or blocker, with run id, reached stage, evaluated/skipped gates and the specialists that actually ran. '
   + 'If it fails or blocks, report that result and stop; '
   + 'never investigate or implement the task yourself as a fallback. GO does not commit, push, merge, publish, or deploy; '
@@ -838,61 +839,7 @@ export function apply(ctx: Context, config: Config): void {
     name: 'conductor',
     description: DESCRIPTION,
     parameters: {
-      purpose: { type: 'string', enum: ['implementation', 'analysis'], required: true, description: 'Implementation or read-only analysis; verification is not supported.' },
-      entry: { type: 'string', enum: ['detective', 'strategist', 'devils-advocate'], required: true, description: 'Entry justified by the supplied work; never grants execution authority.' },
-      deliverable: { type: 'string', enum: ['answer', 'recommendations'], description: 'Required for analysis and forbidden for implementation.' },
-      rationale: { type: 'string', description: 'Required intake rationale for a new run.' },
-      materialFiles: { type: 'array', items: { type: 'string' }, description: 'Workspace-relative text files explicitly cited in the current user message.' },
-      scopeSources: { type: 'array', items: { type: 'string' }, description: 'Supplied scope sources: current-request or cited material file paths.' },
-      plan: { type: 'array', items: { type: 'string' }, description: 'Supplied plan steps, when present in the owner material; do not invent them.' },
-      planSources: { type: 'array', items: { type: 'string' }, description: 'Supplied plan sources: current-request or cited material file paths.' },
-      objective: {
-        type: 'string',
-        required: true,
-        description: 'The desired outcome for the Conductor run.',
-      },
-      constraints: {
-        type: 'array',
-        items: { type: 'string' },
-        description: 'Non-negotiable limits or restrictions on the work. Put measurable deliverable requirements in acceptanceCriteria, not here.',
-      },
-      scope: {
-        type: 'array',
-        items: { type: 'string' },
-        description: 'Files, components, or concerns included in the run.',
-      },
-      inputArtifacts: {
-        type: 'array',
-        items: { type: 'string' },
-        description: 'Artifact paths or identifiers available to every specialist.',
-      },
-      allowedPaths: {
-        type: 'array',
-        items: { type: 'string' },
-        description: 'Owner-authorized roots that write-capable stages may modify; omission authorizes no writes.',
-      },
-      excludedPaths: {
-        type: 'array',
-        items: { type: 'string' },
-        description: 'Owner-declared roots excluded from every specialist write.',
-      },
-      sourceBaseline: {
-        type: 'string',
-        description: 'Optional source version or commit observed at intake; Detective establishes it when omitted.',
-      },
-      acceptanceCriteria: {
-        type: 'array',
-        items: { type: 'string' },
-        description: 'Measurable deliverable requirements, required and non-empty for a new analysis. Report criteria must copy these strings verbatim in the same order. Constraints are restrictions, not acceptance criteria.',
-      },
-      authority: {
-        type: 'object',
-        additionalProperties: false,
-        properties: {
-          owner: { type: 'string', required: true },
-        },
-        description: 'Mandate-owner attribution only. Execution effects require a separate host-owned Gate C approval.',
-      },
+      ...CONDUCTOR_RUN_REQUEST_PARAMETERS,
       runId: {
         type: 'string',
         description: 'Optional run id to resume an existing unfinished run.',

@@ -69,6 +69,8 @@ export { admitRunRequest, normalizedStringList, prepareRunRequest } from './run-
 export { CONDUCTOR_PROCESS_MODEL_VERSION, CONDUCTOR_PROCESS_RECORD_FORMAT, conductorProcessModel, conductorProcessProfiles, describeConductorProcess } from './process-model.ts'
 export type { ConductorDeliverableKind, ConductorProcessDescription, ConductorProcessModel, ConductorProcessProfile, ConductorProcessSkip, ConductorProcessStep, ConductorReworkEdge, ConductorReworkOutcome, ConductorStepMode } from './process-model.ts'
 export { CONDUCTOR_GATE_QUESTIONS_VERSION, conductorGateQuestions } from './gate-questions.ts'
+export { CONDUCTOR_INTAKE_CONTRACT_VERSION, CONDUCTOR_RUN_REQUEST_PARAMETERS, conductorIntakeContract } from './intake-contract.ts'
+export type { ConductorIntakeContract } from './intake-contract.ts'
 export type { ConductorGateQuestion, ConductorLocalizedText } from './gate-questions.ts'
 export type { AdmittedRunRequest, ConductorRunRequest, PreparedRunRequest } from './run-request.ts'
 export { currentAuditHash, reportHash } from './analysis.ts'
