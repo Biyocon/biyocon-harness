@@ -1,0 +1,1735 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Conductor process model > describes record format 5 and changes only with a version decision 1`] = `
+{
+  "gates": [
+    {
+      "gate": "A",
+      "stage": "detective",
+    },
+    {
+      "gate": "B",
+      "stage": "strategist",
+    },
+    {
+      "gate": "C",
+      "stage": "devils-advocate",
+    },
+    {
+      "gate": "D",
+      "stage": "headsman",
+    },
+    {
+      "gate": "E",
+      "stage": "auditor",
+    },
+    {
+      "gate": "F",
+      "stage": "integrator",
+    },
+    {
+      "gate": "G",
+      "stage": "arbiter",
+    },
+  ],
+  "invalidOutput": "report-rework-to-same-stage",
+  "processModel": 1,
+  "profiles": [
+    {
+      "profile": {
+        "entry": "detective",
+        "purpose": "implementation",
+      },
+      "route": [
+        "detective",
+        "strategist",
+        "devils-advocate",
+        "headsman",
+        "auditor",
+        "integrator",
+        "arbiter",
+      ],
+      "skips": [],
+      "steps": [
+        {
+          "deliverable": "scope-report",
+          "gate": "A",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "detective",
+        },
+        {
+          "deliverable": "plan",
+          "gate": "B",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "strategist",
+        },
+        {
+          "deliverable": "execution-baseline",
+          "gate": "C",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "devils-advocate",
+        },
+        {
+          "deliverable": "implementation",
+          "gate": "D",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "implementation",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "headsman",
+              },
+            },
+          ],
+          "stage": "headsman",
+        },
+        {
+          "deliverable": "audit",
+          "gate": "E",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "implementation",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "headsman",
+              },
+            },
+          ],
+          "stage": "auditor",
+        },
+        {
+          "deliverable": "integration",
+          "gate": "F",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "delivery",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "integrator",
+              },
+            },
+          ],
+          "stage": "integrator",
+        },
+        {
+          "deliverable": "decision-record",
+          "gate": "G",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "escalate",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "escalate",
+              },
+            },
+            {
+              "defect": "delivery",
+              "outcome": {
+                "kind": "escalate",
+              },
+            },
+          ],
+          "stage": "arbiter",
+        },
+      ],
+    },
+    {
+      "profile": {
+        "entry": "strategist",
+        "purpose": "implementation",
+      },
+      "route": [
+        "detective",
+        "strategist",
+        "devils-advocate",
+        "headsman",
+        "auditor",
+        "integrator",
+        "arbiter",
+      ],
+      "skips": [
+        {
+          "gate": "A",
+          "reason": "supplied-work",
+          "stage": "detective",
+        },
+      ],
+      "steps": [
+        {
+          "deliverable": "plan",
+          "gate": "B",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "strategist",
+        },
+        {
+          "deliverable": "execution-baseline",
+          "gate": "C",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "devils-advocate",
+        },
+        {
+          "deliverable": "implementation",
+          "gate": "D",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "implementation",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "headsman",
+              },
+            },
+          ],
+          "stage": "headsman",
+        },
+        {
+          "deliverable": "audit",
+          "gate": "E",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "implementation",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "headsman",
+              },
+            },
+          ],
+          "stage": "auditor",
+        },
+        {
+          "deliverable": "integration",
+          "gate": "F",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "delivery",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "integrator",
+              },
+            },
+          ],
+          "stage": "integrator",
+        },
+        {
+          "deliverable": "decision-record",
+          "gate": "G",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "escalate",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "escalate",
+              },
+            },
+            {
+              "defect": "delivery",
+              "outcome": {
+                "kind": "escalate",
+              },
+            },
+          ],
+          "stage": "arbiter",
+        },
+      ],
+    },
+    {
+      "profile": {
+        "entry": "devils-advocate",
+        "purpose": "implementation",
+      },
+      "route": [
+        "detective",
+        "strategist",
+        "devils-advocate",
+        "headsman",
+        "auditor",
+        "integrator",
+        "arbiter",
+      ],
+      "skips": [
+        {
+          "gate": "A",
+          "reason": "supplied-work",
+          "stage": "detective",
+        },
+        {
+          "gate": "B",
+          "reason": "supplied-work",
+          "stage": "strategist",
+        },
+      ],
+      "steps": [
+        {
+          "deliverable": "execution-baseline",
+          "gate": "C",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "devils-advocate",
+        },
+        {
+          "deliverable": "implementation",
+          "gate": "D",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "implementation",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "headsman",
+              },
+            },
+          ],
+          "stage": "headsman",
+        },
+        {
+          "deliverable": "audit",
+          "gate": "E",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "implementation",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "headsman",
+              },
+            },
+          ],
+          "stage": "auditor",
+        },
+        {
+          "deliverable": "integration",
+          "gate": "F",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "delivery",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "integrator",
+              },
+            },
+          ],
+          "stage": "integrator",
+        },
+        {
+          "deliverable": "decision-record",
+          "gate": "G",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "escalate",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "escalate",
+              },
+            },
+            {
+              "defect": "delivery",
+              "outcome": {
+                "kind": "escalate",
+              },
+            },
+          ],
+          "stage": "arbiter",
+        },
+      ],
+    },
+    {
+      "profile": {
+        "deliverable": "answer",
+        "entry": "detective",
+        "purpose": "analysis",
+      },
+      "reportProducer": "detective",
+      "route": [
+        "detective",
+        "devils-advocate",
+        "auditor",
+        "arbiter",
+      ],
+      "skips": [
+        {
+          "gate": "B",
+          "reason": "profile-not-applicable",
+          "stage": "strategist",
+        },
+        {
+          "gate": "D",
+          "reason": "profile-not-applicable",
+          "stage": "headsman",
+        },
+        {
+          "gate": "F",
+          "reason": "profile-not-applicable",
+          "stage": "integrator",
+        },
+      ],
+      "steps": [
+        {
+          "deliverable": "report-candidate",
+          "gate": "A",
+          "mode": "producer",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+          ],
+          "stage": "detective",
+        },
+        {
+          "deliverable": "analysis-challenge",
+          "gate": "C",
+          "mode": "critic",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+          ],
+          "stage": "devils-advocate",
+        },
+        {
+          "deliverable": "audit",
+          "gate": "E",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "auditor",
+              },
+            },
+            {
+              "defect": "analysis",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+          ],
+          "stage": "auditor",
+        },
+        {
+          "deliverable": "report-decision",
+          "gate": "G",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "analysis",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "arbiter",
+                    "stage": "auditor",
+                  },
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+          ],
+          "stage": "arbiter",
+        },
+      ],
+    },
+    {
+      "profile": {
+        "deliverable": "recommendations",
+        "entry": "detective",
+        "purpose": "analysis",
+      },
+      "reportProducer": "strategist",
+      "route": [
+        "detective",
+        "strategist",
+        "devils-advocate",
+        "auditor",
+        "arbiter",
+      ],
+      "skips": [
+        {
+          "gate": "D",
+          "reason": "profile-not-applicable",
+          "stage": "headsman",
+        },
+        {
+          "gate": "F",
+          "reason": "profile-not-applicable",
+          "stage": "integrator",
+        },
+      ],
+      "steps": [
+        {
+          "deliverable": "prerequisite-report",
+          "gate": "A",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "detective",
+              },
+            },
+          ],
+          "stage": "detective",
+        },
+        {
+          "deliverable": "report-candidate",
+          "gate": "B",
+          "mode": "producer",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "strategist",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "strategist",
+        },
+        {
+          "deliverable": "analysis-challenge",
+          "gate": "C",
+          "mode": "critic",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                  {
+                    "returnTo": "strategist",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "devils-advocate",
+        },
+        {
+          "deliverable": "audit",
+          "gate": "E",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                  {
+                    "returnTo": "strategist",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "auditor",
+              },
+            },
+            {
+              "defect": "analysis",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "auditor",
+        },
+        {
+          "deliverable": "report-decision",
+          "gate": "G",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "analysis",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "arbiter",
+                    "stage": "auditor",
+                  },
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "arbiter",
+        },
+      ],
+    },
+    {
+      "profile": {
+        "deliverable": "answer",
+        "entry": "strategist",
+        "purpose": "analysis",
+      },
+      "reportProducer": "strategist",
+      "route": [
+        "strategist",
+        "devils-advocate",
+        "auditor",
+        "arbiter",
+      ],
+      "skips": [
+        {
+          "gate": "A",
+          "reason": "supplied-work",
+          "stage": "detective",
+        },
+        {
+          "gate": "D",
+          "reason": "profile-not-applicable",
+          "stage": "headsman",
+        },
+        {
+          "gate": "F",
+          "reason": "profile-not-applicable",
+          "stage": "integrator",
+        },
+      ],
+      "steps": [
+        {
+          "deliverable": "report-candidate",
+          "gate": "B",
+          "mode": "producer",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "strategist",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "strategist",
+        },
+        {
+          "deliverable": "analysis-challenge",
+          "gate": "C",
+          "mode": "critic",
+          "rework": [
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "devils-advocate",
+        },
+        {
+          "deliverable": "audit",
+          "gate": "E",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                  {
+                    "returnTo": "strategist",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "auditor",
+              },
+            },
+            {
+              "defect": "analysis",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "auditor",
+        },
+        {
+          "deliverable": "report-decision",
+          "gate": "G",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "analysis",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "arbiter",
+                    "stage": "auditor",
+                  },
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "arbiter",
+        },
+      ],
+    },
+    {
+      "profile": {
+        "deliverable": "recommendations",
+        "entry": "strategist",
+        "purpose": "analysis",
+      },
+      "reportProducer": "strategist",
+      "route": [
+        "strategist",
+        "devils-advocate",
+        "auditor",
+        "arbiter",
+      ],
+      "skips": [
+        {
+          "gate": "A",
+          "reason": "supplied-work",
+          "stage": "detective",
+        },
+        {
+          "gate": "D",
+          "reason": "profile-not-applicable",
+          "stage": "headsman",
+        },
+        {
+          "gate": "F",
+          "reason": "profile-not-applicable",
+          "stage": "integrator",
+        },
+      ],
+      "steps": [
+        {
+          "deliverable": "report-candidate",
+          "gate": "B",
+          "mode": "producer",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "strategist",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "strategist",
+        },
+        {
+          "deliverable": "analysis-challenge",
+          "gate": "C",
+          "mode": "critic",
+          "rework": [
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "devils-advocate",
+        },
+        {
+          "deliverable": "audit",
+          "gate": "E",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                  {
+                    "returnTo": "strategist",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "auditor",
+              },
+            },
+            {
+              "defect": "analysis",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "auditor",
+        },
+        {
+          "deliverable": "report-decision",
+          "gate": "G",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "analysis",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "arbiter",
+                    "stage": "auditor",
+                  },
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+          ],
+          "stage": "arbiter",
+        },
+      ],
+    },
+    {
+      "profile": {
+        "deliverable": "answer",
+        "entry": "devils-advocate",
+        "purpose": "analysis",
+      },
+      "reportProducer": "devils-advocate",
+      "route": [
+        "devils-advocate",
+        "auditor",
+        "arbiter",
+      ],
+      "skips": [
+        {
+          "gate": "A",
+          "reason": "supplied-work",
+          "stage": "detective",
+        },
+        {
+          "gate": "B",
+          "reason": "supplied-work",
+          "stage": "strategist",
+        },
+        {
+          "gate": "D",
+          "reason": "profile-not-applicable",
+          "stage": "headsman",
+        },
+        {
+          "gate": "F",
+          "reason": "profile-not-applicable",
+          "stage": "integrator",
+        },
+      ],
+      "steps": [
+        {
+          "deliverable": "report-candidate",
+          "gate": "C",
+          "mode": "producer",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                  {
+                    "returnTo": "strategist",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "devils-advocate",
+              },
+            },
+          ],
+          "stage": "devils-advocate",
+        },
+        {
+          "deliverable": "analysis-challenge",
+          "gate": "C",
+          "mode": "critic",
+          "rework": [
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "devils-advocate",
+              },
+            },
+          ],
+          "stage": "devils-advocate",
+        },
+        {
+          "deliverable": "audit",
+          "gate": "E",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                  {
+                    "returnTo": "strategist",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "auditor",
+              },
+            },
+            {
+              "defect": "analysis",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "devils-advocate",
+              },
+            },
+          ],
+          "stage": "auditor",
+        },
+        {
+          "deliverable": "report-decision",
+          "gate": "G",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "analysis",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "arbiter",
+                    "stage": "auditor",
+                  },
+                ],
+                "target": "devils-advocate",
+              },
+            },
+          ],
+          "stage": "arbiter",
+        },
+      ],
+    },
+    {
+      "profile": {
+        "deliverable": "recommendations",
+        "entry": "devils-advocate",
+        "purpose": "analysis",
+      },
+      "reportProducer": "devils-advocate",
+      "route": [
+        "devils-advocate",
+        "auditor",
+        "arbiter",
+      ],
+      "skips": [
+        {
+          "gate": "A",
+          "reason": "supplied-work",
+          "stage": "detective",
+        },
+        {
+          "gate": "B",
+          "reason": "supplied-work",
+          "stage": "strategist",
+        },
+        {
+          "gate": "D",
+          "reason": "profile-not-applicable",
+          "stage": "headsman",
+        },
+        {
+          "gate": "F",
+          "reason": "profile-not-applicable",
+          "stage": "integrator",
+        },
+      ],
+      "steps": [
+        {
+          "deliverable": "report-candidate",
+          "gate": "C",
+          "mode": "producer",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                  {
+                    "returnTo": "strategist",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "devils-advocate",
+              },
+            },
+          ],
+          "stage": "devils-advocate",
+        },
+        {
+          "deliverable": "analysis-challenge",
+          "gate": "C",
+          "mode": "critic",
+          "rework": [
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "devils-advocate",
+              },
+            },
+          ],
+          "stage": "devils-advocate",
+        },
+        {
+          "deliverable": "audit",
+          "gate": "E",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "scope",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                  {
+                    "returnTo": "strategist",
+                    "stage": "detective",
+                  },
+                ],
+                "target": "detective",
+              },
+            },
+            {
+              "defect": "plan",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "devils-advocate",
+                    "stage": "strategist",
+                  },
+                ],
+                "target": "strategist",
+              },
+            },
+            {
+              "defect": "report",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "auditor",
+              },
+            },
+            {
+              "defect": "analysis",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [],
+                "target": "devils-advocate",
+              },
+            },
+          ],
+          "stage": "auditor",
+        },
+        {
+          "deliverable": "report-decision",
+          "gate": "G",
+          "mode": "specialist",
+          "rework": [
+            {
+              "defect": "analysis",
+              "outcome": {
+                "kind": "rework",
+                "repairReturns": [
+                  {
+                    "returnTo": "arbiter",
+                    "stage": "auditor",
+                  },
+                ],
+                "target": "devils-advocate",
+              },
+            },
+          ],
+          "stage": "arbiter",
+        },
+      ],
+    },
+  ],
+  "recordFormatVersion": 5,
+  "subordinateLoops": [
+    {
+      "owner": "headsman",
+      "stage": "ralph",
+    },
+  ],
+}
+`;
