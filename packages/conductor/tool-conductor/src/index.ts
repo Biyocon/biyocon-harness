@@ -24,8 +24,9 @@ import {
   resumeRun,
   SessionConductorRunStore,
   SpecialistExecutionFailure,
-  admitIntake,
+  admitRunRequest,
   admittedRoute,
+  prepareRunRequest,
   currentAuditHash,
   CONDUCTOR_SESSION_EVENT_TYPES,
   effectiveOwnerMandate,
@@ -33,7 +34,7 @@ import {
   validateAnalysisChallenge,
 } from '@deepseek-ai/dsh-conductor'
 import type {
-  ConductorAuthority,
+  ConductorRunRequest,
   ConductorRun,
   ConductorStage,
   DecisionRecord,
@@ -158,26 +159,7 @@ interface ResolvedConfig extends MaterialLimits {
   readonly qualityCommands: ReadonlyMap<string, QualityCommandDefinition>
 }
 
-interface ConductorCallArgs {
-  purpose: string
-  entry: string
-  deliverable?: string
-  rationale?: string
-  materialFiles?: string[]
-  scopeSources?: string[]
-  plan?: string[]
-  planSources?: string[]
-  objective: string
-  scope?: string[]
-  inputArtifacts?: string[]
-  allowedPaths?: string[]
-  excludedPaths?: string[]
-  sourceBaseline?: string
-  constraints?: string[]
-  acceptanceCriteria?: string[]
-  authority?: { owner: string }
-  runId?: string
-}
+type ConductorCallArgs = ConductorRunRequest
 
 const EXTERNAL_ACTIONS = ['commit', 'push', 'merge', 'release', 'publish', 'deploy'] as const
 
@@ -384,39 +366,6 @@ function requireFreshProvider(ctx: Context, name: string): SubagentProvider {
     throw new Error(`Conductor subagent provider "${name}" inherits parent context; Conductor requires a fresh provider`)
   }
   return provider
-}
-
-/** Resolve attribution without accepting model-supplied execution authority. */
-function resolveAuthority(value: ConductorCallArgs['authority']): ConductorAuthority {
-  const owner = value?.owner
-  if (typeof owner !== 'string' || owner.length === 0 || owner !== owner.trim()) {
-    throw new Error('Conductor authority requires a non-empty normalized owner')
-  }
-  return { owner }
-}
-
-function rejectModelCloseoutAuthorization(value: object): void {
-  if (Object.hasOwn(value, 'closeoutAuthorization')) {
-    throw new Error('Conductor closeout authorization is host-only and is not accepted by the model-facing tool')
-  }
-}
-
-function resolvePathList(value: string[] | undefined, field: string): string[] {
-  const paths = value ?? []
-  if (paths.some(path => path.length === 0 || path !== path.trim())) {
-    throw new Error(`Conductor ${field} must contain only non-empty normalized paths`)
-  }
-  if (new Set(paths).size !== paths.length) throw new Error(`Conductor ${field} must not contain duplicates`)
-  return [...paths]
-}
-
-function resolveStringList(value: string[] | undefined, field: string): string[] {
-  const items = value ?? []
-  if (items.some(item => item.length === 0 || item !== item.trim())) {
-    throw new Error(`Conductor ${field} must contain only non-empty normalized strings`)
-  }
-  if (new Set(items).size !== items.length) throw new Error(`Conductor ${field} must not contain duplicates`)
-  return [...items]
 }
 
 /** Compose the specialist child prompt from the role skill body, the dispatch package, and an optional Ralph directive. */
@@ -969,13 +918,8 @@ export function apply(ctx: Context, config: Config): void {
         if (parent === undefined) {
           throw new Error('Conductor tool requires a calling agent (exec.agent was undefined)')
         }
-        rejectModelCloseoutAuthorization(args)
         const call: ConductorCallArgs = args
-        const objective = call.objective.trim()
-        if (objective.length === 0) throw new Error('Conductor objective must be a non-empty string')
-        const authority = resolveAuthority(call.authority)
-        const allowedPaths = resolvePathList(call.allowedPaths, 'allowedPaths')
-        const excludedPaths = resolvePathList(call.excludedPaths, 'excludedPaths')
+        const { objective, authority, allowedPaths, excludedPaths, materialFiles } = prepareRunRequest(call)
         const store = new SessionConductorRunStore(parent.session, async () => {
           const flushed = await ctx.sessions.flush(parent.session)
           if (!flushed) throw new Error(`Conductor could not durably flush session ${parent.session.id}`)
@@ -1005,13 +949,9 @@ export function apply(ctx: Context, config: Config): void {
             throw new Error('Conductor resume excludedPaths do not match the persisted run')
           }
         } else {
-          const materials = await captureMaterials(ctx, parent, resolveStringList(call.materialFiles, 'materialFiles'), resolved, exec.signal)
-          const admission = admitIntake({ purpose: call.purpose, entry: call.entry,
-            ...call.deliverable === undefined ? {} : { deliverable: call.deliverable }, rationale: call.rationale,
-            ...call.scopeSources === undefined ? {} : { scopeSources: call.scopeSources },
-            ...call.plan === undefined ? {} : { plan: call.plan },
-            ...call.planSources === undefined ? {} : { planSources: call.planSources },
-          }, materials)
+          const materials = await captureMaterials(ctx, parent, materialFiles, resolved, exec.signal)
+          const admitted = admitRunRequest(call, materials)
+          const { admission } = admitted
           if (Buffer.byteLength(JSON.stringify(admission)) > resolved.maxMaterialTotalBytes) throw new Error('Conductor admission exceeds maxMaterialTotalBytes')
           let runId: ConductorRunId
           for (let attempt = 0; ; attempt += 1) {
@@ -1029,17 +969,17 @@ export function apply(ctx: Context, config: Config): void {
           run = createRun(runId, {
             admission,
             objective,
-            scope: resolveStringList(call.scope, 'scope'),
-            inputArtifacts: resolveStringList(call.inputArtifacts, 'inputArtifacts'),
+            scope: admitted.scope,
+            inputArtifacts: admitted.inputArtifacts,
             allowedPaths,
             excludedPaths,
-            ...call.sourceBaseline !== undefined ? { sourceBaseline: call.sourceBaseline } : {},
+            ...admitted.sourceBaseline !== undefined ? { sourceBaseline: admitted.sourceBaseline } : {},
             authority,
             ownerSessionId: parent.session.id,
             ownerCapabilities: { allowedPaths: ['.'], excludedPaths,
               qualityCommandIds: [...resolved.qualityCommands.keys()] },
-            constraints: resolveStringList(call.constraints, 'constraints'),
-            acceptanceCriteria: resolveStringList(call.acceptanceCriteria, 'acceptanceCriteria'),
+            constraints: admitted.constraints,
+            acceptanceCriteria: admitted.acceptanceCriteria,
             budget: { maxReworkPerGate: resolved.maxReworkPerGate,
               maxOwnerReassessmentsPerGate: resolved.maxOwnerReassessmentsPerGate, maxRalphRounds: resolved.maxRalphRounds,
               maxCriticInputTokensPerAttempt: resolved.maxCriticInputTokensPerAttempt,

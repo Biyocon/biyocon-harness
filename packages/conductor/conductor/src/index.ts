@@ -64,7 +64,9 @@ export type {
   ReportDeliverable,
   SkippedGateRecord,
 } from './types.ts'
-export { admitIntake, admittedRoute, captureIntakeMaterial, CONDUCTOR_ENTRIES, contentHash, reportProducer } from './intake.ts'
+export { admitIntake, admittedRoute, analysisReworkTarget, captureIntakeMaterial, CONDUCTOR_ENTRIES, contentHash, reportProducer } from './intake.ts'
+export { admitRunRequest, normalizedStringList, prepareRunRequest } from './run-request.ts'
+export type { AdmittedRunRequest, ConductorRunRequest, PreparedRunRequest } from './run-request.ts'
 export { currentAuditHash, reportHash } from './analysis.ts'
 export { buildCriticInput } from './analysis-materials.ts'
 export { validateAnalysisChallenge } from './analysis-challenge.ts'

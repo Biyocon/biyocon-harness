@@ -1,6 +1,6 @@
 /** Validation and hashing for a future, candidate-bound analysis challenge. */
 import { z } from 'zod'
-import { contentHash } from './intake.ts'
+import { analysisReworkTarget, contentHash } from './intake.ts'
 import type { ConductorEntry, ConductorMaterialId, ReportDeliverable, SpecialistProblem } from './types.ts'
 
 const normalized = z.string().min(1).refine(value => value.trim() === value)
@@ -166,8 +166,8 @@ export function validateAnalysisChallenge(value: unknown, context: AnalysisChall
     }
     if (previous.challenge.candidate_hash === challenge.candidate_hash) return authority('candidate already has an accepted challenge')
   }
+  // The critic challenges the producer's candidate, so the producer owns every other defect.
   const reworkTarget = challenge.conclusion === 'holds' ? undefined
-    : challenge.defect === 'scope' ? 'detective'
-      : challenge.defect === 'plan' ? 'strategist' : context.producer
+    : analysisReworkTarget(challenge.defect, context.producer, context.producer) as ConductorEntry
   return { challenge, hash: analysisChallengeHash(challenge), reworkTarget }
 }

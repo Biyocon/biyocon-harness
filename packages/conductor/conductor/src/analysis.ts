@@ -1,7 +1,7 @@
 /** Read-only report validation and the analysis producer/auditor/arbiter workflow. */
 import type { AnalysisEnvelope, CapturedReport, ConductorRun, ConductorStage, ReportCandidate, ReportDecision, SpecialistProblem } from './types.ts'
 import type { ConductorCheckpoint, ConductorDispatcher, ConductorOutcome } from './drive.ts'
-import { contentHash, reportProducer } from './intake.ts'
+import { analysisReworkTarget, contentHash, reportProducer } from './intake.ts'
 import { recordGate } from './state.ts'
 import { ownerEscalationForProblem } from './owner-ledger.ts'
 import { validateAnalysisMaterialSpans } from './analysis-materials.ts'
@@ -278,7 +278,7 @@ export async function driveAnalysis(
       const accepted = decision.decision === 'accept'
       current = recordGate({ ...current, reportDecision: decision }, {
         decision: accepted ? 'pass' : decision.decision === 'revise' ? 'rework' : 'escalate',
-        ...decision.decision === 'revise' ? { defectClass: 'analysis' as const, nextStage: reportProducer(current.admission) } : {},
+        ...decision.decision === 'revise' ? { defectClass: 'analysis' as const, nextStage: analysisReworkTarget('analysis', stage, reportProducer(current.admission)) } : {},
         basis: decision.basis, evidenceReviewed: decision.evidence_reviewed, stateUpdate: `report ${decision.decision}`,
       })
       await checkpoint(current)
@@ -298,8 +298,7 @@ export async function driveAnalysis(
     }
     const repair = envelope.status === 'rework'
     const defect = envelope.defect ?? (stage === 'auditor' ? 'analysis' : 'report')
-    const target = defect === 'scope' ? 'detective' : defect === 'plan' ? 'strategist'
-      : defect === 'analysis' ? reportProducer(current.admission) : stage
+    const target = analysisReworkTarget(defect, stage, reportProducer(current.admission))
     const assessed: ConductorRun = { ...current, reportCandidates, analysisReports: [...current.analysisReports, envelope] }
     delete assessed.reportDecision
     current = recordGate(assessed, {
