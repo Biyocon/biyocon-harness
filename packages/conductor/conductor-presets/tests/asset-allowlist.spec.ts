@@ -6,7 +6,7 @@ import { expect, it } from 'vitest'
 import { CONDUCTOR_ASSETS, syncConductorSkills } from '../scripts/prepare-assets.ts'
 import { verifyConductorResources } from '../scripts/verify-pack.ts'
 
-it('reads only 27 literal sources, excluding synthetic private data and unlisted roles', async () => {
+it('reads only 28 literal sources, excluding synthetic private data and unlisted roles', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'conductor-allowlist-'))
   try {
     const source = join(directory, 'source')
@@ -19,8 +19,10 @@ it('reads only 27 literal sources, excluding synthetic private data and unlisted
     await writeFile(join(source, 'conductor/roles/00-conductor.md'), 'unlisted')
     const destination = join(directory, 'skills')
     await syncConductorSkills(source, destination)
-    expect(CONDUCTOR_ASSETS).toHaveLength(27)
+    expect(CONDUCTOR_ASSETS).toHaveLength(28)
     expect(await readFile(join(destination, 'roles/00-conductor.webp'), 'utf8')).toBe('conductor/roles/00-conductor.webp')
+    expect(CONDUCTOR_ASSETS).toContainEqual(['conductor/roles/00-the-emperor.webp', 'roles/00-the-emperor.webp'])
+    expect(await readFile(join(destination, 'roles/00-the-emperor.webp'), 'utf8')).toBe('conductor/roles/00-the-emperor.webp')
     await expect(readFile(join(destination, 'roles/00-conductor.md'))).rejects.toThrow()
     await expect(readFile(join(destination, 'runs/private.json'))).rejects.toThrow()
   } finally {
