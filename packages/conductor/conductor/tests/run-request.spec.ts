@@ -36,7 +36,9 @@ describe('Conductor run request', () => {
   it('normalizes string lists and rejects blanks and duplicates', () => {
     expect(normalizedStringList(undefined, 'scope')).toEqual([])
     const items = ['a', 'b']
-    expect(normalizedStringList(items, 'scope')).not.toBe(items)
+    const normalized = normalizedStringList(items, 'scope')
+    expect(normalized).toEqual(items)
+    expect(normalized).not.toBe(items)
     expect(() => normalizedStringList([''], 'scope')).toThrow(/scope must contain only non-empty normalized strings/)
     expect(() => normalizedStringList(['a', 'a'], 'scope')).toThrow(/scope must not contain duplicates/)
   })
