@@ -98,7 +98,7 @@ Rollefilerne beskriver adfærd, men giver ingen teknisk adgang. Headsman må kun
 
 ## Profilbilleder
 
-[Profilmanifestet](roles/profiles.yml) knytter The Conductor og de syv specialistroller til lokale 512×512 WebP-billeder. Hver specialistfil bærer samme `metadata.displayName` og relative `metadata.avatar`; filesystem-skill-provideren bevarer metadataene og skillens `resourceBase`. Billedstierne er relative til `roles/` og afhænger ikke af en bestemt maskine eller worktree.
+[Profilmanifestet](roles/profiles.yml) knytter ejeren (The Emperor), The Conductor og de syv specialistroller til lokale 512×512 WebP-billeder. Ejerens portræt er kun et visningsbillede: det har ingen skill, ingen dispatch og ingen myndighed. Hver specialistfil bærer samme `metadata.displayName` og relative `metadata.avatar`; filesystem-skill-provideren bevarer metadataene og skillens `resourceBase`. Billedstierne er relative til `roles/` og afhænger ikke af en bestemt maskine eller worktree.
 
 Dette er statiske rolledata, ikke en avatarfunktion i klienten. Conductor-dispatch, sessions, descriptors, API'er og UI er uændrede; manifestet indlæses ikke automatisk, og billederne erstatter ikke klienternes ikoner. Billedernes oprindelse, optimering og afgrænsning er beskrevet i [Agent Note om profilassets](../notes/implemented/feature/2026-10-24-conductor-role-profile-assets.md).
 

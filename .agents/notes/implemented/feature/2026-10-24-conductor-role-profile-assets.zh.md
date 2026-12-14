@@ -14,6 +14,8 @@ Conductor 角色 skill 需要以可移植的方式关联已提供的 profile 图
 
 图片来自备份 commit `79d3518f04b831e832fccdc9fc3c450ddec2cf0e` 中的八张方形 PNG。FFmpeg 使用 Lanczos 缩放、WebP quality 90、compression level 6，将完整图片编码为 512×512，并移除源 metadata。总大小为 460,586 字节，而非 23,872,437 字节。备份保留原图及未使用的非方形 Arbiter 备选图片。
 
+rc.8 中，清单新增第九个档案 `owner`，代表运行所有者，显示为 The Emperor，使用 `00-the-emperor.webp`。源图片为所有者提供的 1254×1254 图片，使用相同的 FFmpeg 设置编码为 73,418 字节。所有者档案没有 skill 文件，因此没有派发路径、子会话目录条目或权限；一项测试固定 filesystem provider 不为其提供任何 skill。
+
 这些文件是静态仓库资源。Runtime 不会加载 manifest、在 dispatch 时解析头像、持久化 presentation 字段或渲染这些图片。Specialist 的执行方式仍以 [Conductor runtime 决策](2026-09-11-conductor-runtime-layer.md)为准。
 
 ## Alternatives considered

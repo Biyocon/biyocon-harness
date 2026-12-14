@@ -2,12 +2,17 @@
   {
     "source": ".agents/conductor/README.md",
     "path": "conductor/skills/README.md",
-    "sha256": "9d25fc76a77a23c303a5b54569749f8def7cab2adb21003df3ef6a6c7205f7ce"
+    "sha256": "31457f53aa92ccdea158ed8341bcc513fb03500785c51eff5eef58392381c0c8"
   },
   {
     "source": ".agents/conductor/roles/profiles.yml",
     "path": "conductor/skills/roles/profiles.yml",
-    "sha256": "fb9a49a390c64f514eaa955dea134123ba688227637c9981f8556413f5bc1081"
+    "sha256": "00cb91fa503aa57e51786bc11d082f2bc226e985c392e05477c5e3ac1fe4588d"
+  },
+  {
+    "source": ".agents/conductor/roles/00-the-emperor.webp",
+    "path": "conductor/skills/roles/00-the-emperor.webp",
+    "sha256": "11bae4852f5a04e17c5342d0e462d6e546d01a2695b9e3563fa394e786fba356"
   },
   {
     "source": ".agents/conductor/roles/00-conductor.webp",

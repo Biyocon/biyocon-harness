@@ -34,6 +34,7 @@ async function filesIn(directory: string): Promise<string[]> {
 export const CONDUCTOR_ASSETS: ReadonlyArray<readonly [string, string]> = [
   ['conductor/README.md', 'README.md'],
   ['conductor/roles/profiles.yml', 'roles/profiles.yml'],
+  ['conductor/roles/00-the-emperor.webp', 'roles/00-the-emperor.webp'],
   ['conductor/roles/00-conductor.webp', 'roles/00-conductor.webp'],
   ['conductor/roles/01-detective.md', 'roles/01-detective.md'],
   ['conductor/roles/01-detective.webp', 'roles/01-detective.webp'],

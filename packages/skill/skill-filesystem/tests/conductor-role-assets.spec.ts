@@ -17,6 +17,7 @@ interface RoleProfile {
 }
 
 const PROFILES: readonly RoleProfile[] = [
+  { id: 'owner', displayName: 'The Emperor', avatar: '00-the-emperor.webp' },
   { id: 'conductor', displayName: 'The Conductor', avatar: '00-conductor.webp' },
   { id: 'detective', displayName: 'Detective', avatar: '01-detective.webp', skill: 'conductor-detective' },
   { id: 'strategist', displayName: 'Strategist', avatar: '02-strategist.webp', skill: 'conductor-strategist' },
@@ -39,7 +40,7 @@ function expectProfileImage(bytes: Buffer): void {
 }
 
 describe('Conductor static profile assets', () => {
-  it('maps exactly the parent and seven specialists to their active assets', async () => {
+  it('maps exactly the owner, the parent and seven specialists to their active assets', async () => {
     const manifest: unknown = parse(await readFile(join(ROLE_DIRECTORY, 'profiles.yml'), 'utf8'))
     expect(manifest).toEqual({
       version: 1,
@@ -81,6 +82,12 @@ describe('Conductor role metadata through the filesystem provider', () => {
 
   afterAll(async () => {
     for (const fiber of fibers.reverse()) await fiber.dispose()
+  })
+
+  it('gives the owner portrait no skill, so it never enters dispatch or a child catalog', async () => {
+    const names = (await ctx.skills.list()).map(skill => skill.name)
+    expect(names.some(name => /owner|emperor/i.test(name))).toBe(false)
+    expect(names.sort()).toEqual(PROFILES.flatMap(profile => profile.skill === undefined ? [] : [profile.skill]).sort())
   })
 
   it.each(PROFILES.filter(profile => profile.skill !== undefined))(

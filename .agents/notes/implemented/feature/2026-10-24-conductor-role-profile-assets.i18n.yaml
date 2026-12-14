@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-24-conductor-role-profile-assets.md
-2026-10-24-conductor-role-profile-assets.md: 7b94c1d2f58784657561caa3145648e9701569ad
-2026-10-24-conductor-role-profile-assets.zh.md: 45c8752367acb90e55a06996f836b35b901b873a
+2026-10-24-conductor-role-profile-assets.md: 17a4290e1be2aa38e2efea6d798eb49201463d23
+2026-10-24-conductor-role-profile-assets.zh.md: bd9f06118fae96357626fe4572b586279bfc5bed

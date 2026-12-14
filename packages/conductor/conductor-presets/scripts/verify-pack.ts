@@ -51,7 +51,7 @@ export async function verifyConductorPack(): Promise<void> {
     await execa('tar', ['-xzf', join(temporary, pack.filename), '-C', temporary])
     for (const path of ['lib/index.js', 'lib/invariant.js', 'cordis.patch.yml']) await readFile(join(temporary, 'package', path))
     await verifyConductorResources(join(temporary, 'package/presets'))
-    console.log('verify-conductor-pack: 29 preset files and manifest match canonical SHA-256 hashes')
+    console.log('verify-conductor-pack: 30 preset files and manifest match canonical SHA-256 hashes')
   } finally {
     await rm(temporary, { recursive: true, force: true })
   }

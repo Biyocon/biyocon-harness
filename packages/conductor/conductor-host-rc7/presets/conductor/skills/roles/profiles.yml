@@ -1,5 +1,8 @@
 version: 1
 profiles:
+  owner:
+    displayName: The Emperor
+    avatar: 00-the-emperor.webp
   conductor:
     displayName: The Conductor
     avatar: 00-conductor.webp

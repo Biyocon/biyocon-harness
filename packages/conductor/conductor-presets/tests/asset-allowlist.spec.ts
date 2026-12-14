@@ -19,7 +19,7 @@ it('reads only 27 literal sources, excluding synthetic private data and unlisted
     await writeFile(join(source, 'conductor/roles/00-conductor.md'), 'unlisted')
     const destination = join(directory, 'skills')
     await syncConductorSkills(source, destination)
-    expect(CONDUCTOR_ASSETS).toHaveLength(27)
+    expect(CONDUCTOR_ASSETS).toHaveLength(28)
     expect(await readFile(join(destination, 'roles/00-conductor.webp'), 'utf8')).toBe('conductor/roles/00-conductor.webp')
     await expect(readFile(join(destination, 'roles/00-conductor.md'))).rejects.toThrow()
     await expect(readFile(join(destination, 'runs/private.json'))).rejects.toThrow()

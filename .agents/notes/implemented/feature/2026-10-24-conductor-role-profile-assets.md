@@ -14,6 +14,8 @@ The [role profile manifest](../../../conductor/roles/profiles.yml) maps The Cond
 
 The images derive from the eight square PNGs in backup commit `79d3518f04b831e832fccdc9fc3c450ddec2cf0e`. FFmpeg encodes the complete image at 512×512 using Lanczos scaling, WebP quality 90, compression level 6, and no source metadata. Their combined size is 460,586 bytes rather than 23,872,437 bytes. The backup retains the originals and unused non-square Arbiter alternative.
 
+For rc.8 the manifest gains a ninth profile, `owner`, for the run owner, displayed as The Emperor with `00-the-emperor.webp`. The owner supplied the 1254×1254 source image; it is encoded with the same FFmpeg settings to 73,418 bytes. The owner profile has no skill file, so it carries no dispatch path, child-catalog entry or authority, and a test pins that the filesystem provider exposes no skill for it.
+
 These files are static repository assets. No runtime loads the manifest, resolves avatars at dispatch, persists presentation fields, or renders these images. The [Conductor runtime decision](2026-09-11-conductor-runtime-layer.md) remains authoritative for specialist execution.
 
 ## Alternatives considered
