@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-12-14-conductor-rc8-process-exports.md
-2026-12-14-conductor-rc8-process-exports.md: d912fca9a67af77771cba1ab4008bd199d3ed55a
-2026-12-14-conductor-rc8-process-exports.zh.md: 6fc49508da706442ebba50f775b3e752733f3457
+2026-12-14-conductor-rc8-process-exports.md: fcec90d04899446ce949cf6271bc040e0489958e
+2026-12-14-conductor-rc8-process-exports.zh.md: a82a5ac48451b4bf8bef5eca1c75cc7d047f2b06

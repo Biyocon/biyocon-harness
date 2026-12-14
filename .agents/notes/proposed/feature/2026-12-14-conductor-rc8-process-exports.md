@@ -22,7 +22,7 @@ The process depends on the admission, not on the stage alone. Every export is th
 
 One exported process description with its own `processModel` version. For each profile it lists the gated stages in canonical order with the gate each stage answers, the admitted route, the stages recorded as explicit skips, the report producer for analysis, and Devil's Advocate as producer or critic where the analysis mode differs. Ralph appears only as the Headsman's subordinate loop, not as a gated stage.
 
-The rework edges come from the driver, not from a defect-to-stage table. For each stage on a profile's route and each defect class, the export applies `routeGate` and then `transitionRoute` to a synthetic run in that state and records the outcome. The outcome is a target stage with the repair returns the driver pushes, or an escalation to the owner. A Gate G defect other than a report defect is therefore an escalation, and an analysis defect at Auditor or Arbiter targets the profile's report producer. A combination the driver rejects, such as an execution defect in analysis, has no edge. The analysis revision target is computed inline in `analysis.ts` today; it first moves into one shared function that both the driver and the export call.
+The rework edges come from the driver, not from a defect-to-stage table. For each stage on a profile's route and each defect class the stage can report, the export applies the driver's own rules to a synthetic run in that state and records the outcome. Implementation steps go through `routeGate` and then `transitionRoute`. Analysis records its gates without `routeGate`, so analysis steps go through the shared validity rules for specialist envelopes and critics, `analysisReworkTarget` and then `transitionRoute`. The outcome is a target stage with the repair returns the driver pushes, or an escalation to the owner. A Gate G defect other than a report defect is therefore an escalation, and an analysis defect at Auditor or Arbiter targets the profile's report producer. A combination the driver rejects, such as an execution defect in analysis, has no edge. The analysis rework target, the defect class of an implementation stage and the analysis validity rules are shared functions that the driver, gate recording, the durable-history parser and the export all call.
 
 ### Deliverable type, step 1 (D3)
 
@@ -63,7 +63,7 @@ These exports are the static input that the shared projection will use; they do 
 
 ## Acceptance criteria
 
-- Tests enumerate all nine profiles, every stage on each route and every defect class, and compare each rework edge with `routeGate` followed by `transitionRoute`. They cover Gate G escalations and analysis defects that target the report producer.
+- Tests enumerate all nine profiles, every stage on each route and every defect class, and derive each rework edge through the driver's rules and `transitionRoute`. The described skips match driven analysis runs and `createRun`. They cover Gate G escalations and analysis defects that target the report producer.
 - The deliverable and gate tables have a row for every profile stage, analysis mode and gate a purpose uses.
 - The run-request validator and the `conductor` tool accept and reject the same new-run inputs on shared cases, including an analysis without acceptance criteria.
 - A golden of each exported structure, with its version, changes only together with a version decision.
