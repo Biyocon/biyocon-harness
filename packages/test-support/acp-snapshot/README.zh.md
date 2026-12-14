@@ -65,13 +65,17 @@ defineAcpSnapshotSuite({
 
 持久状态等待保留配置的期限，拒绝迟到成功，并保留最近一次检查失败；首次读取尚未完成时使用明确的就绪错误。清理在移除自有目录之前等待进行中的读取结束（[理由](../../../.agents/notes/implemented/bug-fix/2026-11-11-acp-persisted-wait-diagnostics.md)）。
 
+会话日志收集先放主会话，再按 `createdAt` 排列子会话；平局按会话 ID 的 UTF-16 代码单元顺序处理。这与回放的子会话顺序一致，不受 host 区域设置影响。
+
+生成的工作区在复制 fixture 后、执行 `prepareWorkspace` 或启动 agent 前取得自有 `.git` 标记。保留已有标记文件或目录。标记限制项目指令发现；需要 Git 操作的场景仍自行初始化仓库。
+
 ## 模型体验
 
-无。该测试专用 harness 记录、规范化并比较 ACP transcript（文本记录），不会改变 agent 组装的模型请求。
+间接通过场景的指令及文件系统消费者产生影响，它们读取隔离的工作区；此 harness 不注册 prompt section 或 tool schema。
 
 #### KV Cache 影响
 
-无；该包既不组装也不发送提供方请求。
+工作区自身的项目标记排除祖先指令上下文；等价运行之间由 fixture 控制的上下文保持稳定，fixture 内容变化可能改变消费者的请求前缀。此 harness 本身不发送提供方请求。
 
 ## 已知限制与暂缓事项
 
