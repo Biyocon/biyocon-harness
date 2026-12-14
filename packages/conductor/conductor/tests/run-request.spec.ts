@@ -3,8 +3,8 @@ import { SessionId } from '@deepseek-ai/dsh-session'
 import { admitRunRequest, analysisReworkTarget, captureIntakeMaterial, normalizedStringList, prepareRunRequest } from '../src/index.ts'
 import type { ConductorRunRequest } from '../src/index.ts'
 
-const request = captureIntakeMaterial('current-request', 'Review the plan in docs/plan.md.', { sessionId: SessionId('test-parent'), eventIndex: 0 })
-const plan = captureIntakeMaterial('docs/plan.md', 'Step one.')
+const request = captureIntakeMaterial('current-request', 'Review the plan in planning/steps.txt.', { sessionId: SessionId('test-parent'), eventIndex: 0 })
+const plan = captureIntakeMaterial('planning/steps.txt', 'Step one.')
 const base: ConductorRunRequest = {
   purpose: 'implementation', entry: 'detective', rationale: 'The owner supplied only a request.',
   objective: 'Implement the owner task.', authority: { owner: 'owner' },
@@ -16,7 +16,7 @@ describe('Conductor run request', () => {
       objective: 'Implement the owner task.', authority: { owner: 'owner' },
       allowedPaths: [], excludedPaths: [], materialFiles: [],
     })
-    const lists = { allowedPaths: ['src'], excludedPaths: ['secrets'], materialFiles: ['docs/plan.md'] }
+    const lists = { allowedPaths: ['src'], excludedPaths: ['secrets'], materialFiles: ['planning/steps.txt'] }
     expect(prepareRunRequest({ ...base, ...lists })).toMatchObject(lists)
   })
 
@@ -28,7 +28,7 @@ describe('Conductor run request', () => {
     [{ authority: { owner: ' owner' } }, /non-empty normalized owner/],
     [{ allowedPaths: [''] }, /allowedPaths must contain only non-empty normalized paths/],
     [{ excludedPaths: ['a', 'a'] }, /excludedPaths must not contain duplicates/],
-    [{ materialFiles: [' docs/plan.md'] }, /materialFiles must contain only non-empty normalized strings/],
+    [{ materialFiles: [' planning/steps.txt'] }, /materialFiles must contain only non-empty normalized strings/],
   ])('rejects %j before any material is captured', (override, error) => {
     expect(() => prepareRunRequest({ ...base, ...override } as ConductorRunRequest)).toThrow(error)
   })
@@ -51,7 +51,7 @@ describe('Conductor run request', () => {
 
   it('admits an analysis request with sources, plan and acceptance criteria', () => {
     const admitted = admitRunRequest({ ...base, purpose: 'analysis', entry: 'strategist', deliverable: 'recommendations',
-      scopeSources: ['current-request'], plan: ['Step one.'], planSources: ['docs/plan.md'],
+      scopeSources: ['current-request'], plan: ['Step one.'], planSources: ['planning/steps.txt'],
       acceptanceCriteria: ['Name every risk.'] }, [request, plan])
     expect(admitted.admission).toMatchObject({ purpose: 'analysis', deliverable: 'recommendations',
       scopeSources: [request.id], plan: ['Step one.'], planSources: [plan.id] })
