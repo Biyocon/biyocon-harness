@@ -14,17 +14,23 @@ The [shared process view roadmap](../architecture/2026-11-13-conductor-shared-pr
 
 rc.8 adds read-only, versioned data exports to `packages/conductor/conductor`, derived from the engine's own tables and functions. They describe the process; they never decide a gate, grant authority or change a run. Record format 5 is unchanged, and no existing export changes meaning.
 
+### Process profiles
+
+The process depends on the admission, not on the stage alone. Every export is therefore keyed by process profile: one admitted combination of purpose, entry and deliverable. There are nine profiles, three for implementation and six for analysis. Each profile is built from a synthetic admission with `admittedRoute` and `reportProducer`, so the set of profiles and their routes come from the engine.
+
 ### Process graph (D7)
 
-One exported process description with its own `processModel` version. It lists the gated stages in canonical order with the gate each stage answers, the admitted route for every combination of purpose, entry and deliverable, the rework target for every defect class at every stage, and the stages each route records as explicit skips. Every field is computed from `GATED_STAGES`, `admittedRoute`, `routeGate` and `reworkTarget`, so the graph cannot disagree with the driver. Ralph appears only as the Headsman's subordinate loop, not as a gated stage.
+One exported process description with its own `processModel` version. For each profile it lists the gated stages in canonical order with the gate each stage answers, the admitted route, the stages recorded as explicit skips, the report producer for analysis, and Devil's Advocate as producer or critic where the analysis mode differs. Ralph appears only as the Headsman's subordinate loop, not as a gated stage.
 
-### Deliverable type per stage, step 1 (D3)
+The rework edges come from the driver, not from a defect-to-stage table. For each stage on a profile's route and each defect class, the export applies `routeGate` and then `transitionRoute` to a synthetic run in that state and records the outcome. The outcome is a target stage with the repair returns the driver pushes, or an escalation to the owner. A Gate G defect other than a report defect is therefore an escalation, and an analysis defect at Auditor or Arbiter targets the profile's report producer. A combination the driver rejects, such as an execution defect in analysis, has no edge. The analysis revision target is computed inline in `analysis.ts` today; it first moves into one shared function that both the driver and the export call.
 
-One exported table maps each gated stage to the kind of deliverable it produces, derived from the stage alone. Step 1 only names the type for display and report labels. Validating a report's content against its type is a later step and is not part of rc.8.
+### Deliverable type, step 1 (D3)
+
+One exported table names the kind of deliverable for each profile, stage and analysis mode. In analysis, the report producer delivers a `ReportCandidate`, Devil's Advocate as critic delivers an `AnalysisChallenge`, and Auditor and Arbiter deliver decisions on the current candidate. Step 1 only names the type for display and report labels. Validating a report's content against its type is a later step and is not part of rc.8.
 
 ### Gate questions as data (D4)
 
-One exported table holds, for each gate, its owning stage, the question the gate answers and the expected deliverable, in English, Danish and Chinese. Harness rendering and other applications read this table instead of keeping their own wording. A missing translation is a test failure, not a fallback.
+One exported table holds, for each gate and purpose, the owning stage, the question the gate answers and the expected deliverable, in English, Danish and Chinese. A gate whose meaning depends on purpose has one row per purpose. A gate outside every analysis route has no analysis row. Harness rendering and other applications read this table instead of keeping their own wording. A missing translation is a test failure, not a fallback.
 
 ### Emperor portrait (D5)
 
@@ -32,7 +38,16 @@ The presets gain a ninth portrait profile for the owner, the Emperor, next to th
 
 ### Conductor intake contract (D8)
 
-The engine exports the intake contract that The Conductor uses to start a run: the instruction text for choosing purpose, entry and deliverable, the parameter schema for purpose, entry, deliverable, rationale, material files, scope sources, plan and plan sources, and a validator that delegates to `admitIntake`. The `conductor` tool builds its description and parameters from this export, so there is one rule. An application that cannot call the tool can ask The Conductor with the same contract and must still pass the result through the validator before a run exists.
+The engine exports the contract that The Conductor uses to start a run, in two parts.
+
+- Intake selection: the instruction text for choosing purpose, entry and deliverable, and the schema of exactly the fields `admitIntake` accepts: purpose, entry, deliverable, rationale, scope sources, plan and plan sources.
+- Run request: the schema of the complete new-run input that the `conductor` tool accepts, which adds objective, constraints, acceptance criteria and material files to the selection. One exported validator runs the checks the tool runs today before `createRun`. It checks fields and material references, applies `admitIntake` to the captured materials and applies `requireAnalysisCriteria`, so an analysis without measurable acceptance criteria is rejected before a run exists.
+
+The tool's new-run validation moves into this validator, and the tool builds its description and new-run parameters from the export, so there is one rule. Resuming a run stays specific to the tool. An application that cannot call the tool can ask The Conductor with the same contract and must still pass the result through the validator before a run exists.
+
+### Historical runs
+
+rc.8 does not persist a process version. A run's record format selects its process description. Each `processModel` version names the record format it describes, and the engine keeps the description for every record format it can still open. A routing change that would alter how an existing run is read needs a new record format, as the v6 track plans. rc.8 describes record format 5 only.
 
 ## Relation to other proposals
 
@@ -48,13 +63,16 @@ These exports are the static input that the shared projection will use; they do 
 
 ## Acceptance criteria
 
-- Tests derive every process-graph field from the engine functions and fail on any mismatch, including every admitted route and rework target.
+- Tests enumerate all nine profiles, every stage on each route and every defect class, and compare each rework edge with `routeGate` followed by `transitionRoute`. They cover Gate G escalations and analysis defects that target the report producer.
+- The deliverable and gate tables have a row for every profile stage, analysis mode and gate a purpose uses.
+- The run-request validator and the `conductor` tool accept and reject the same new-run inputs on shared cases, including an analysis without acceptance criteria.
 - A golden of each exported structure, with its version, changes only together with a version decision.
-- The `conductor` tool's parameter schema and description equal the intake export.
+- The process description names record format 5, and a test fails if the record format changes without a matching description.
+- The `conductor` tool's description and new-run parameters equal the export.
 - All gate-question rows are present in English, Danish and Chinese.
 - The Emperor profile never enters dispatch, child catalogs or authority checks.
 - The packed rc.8 candidate passes the offline delivery trial, including rollback to rc.7.
 
 ## Risks
 
-The v6 design uses the label D1 for a different decision than this plan; references must name the topic, not only the label. The Emperor image depends on the owner's confirmation. Translation quality for the gate questions needs owner review in Danish.
+The v6 design uses the label D1 for a different decision than this plan; references must name the topic, not only the label. The Emperor image depends on the owner's confirmation. Translation quality for the gate questions needs owner review in Danish. Moving the new-run validation and the analysis revision target into shared functions touches the driver and the tool; both moves must keep the existing tests unchanged and must not change behaviour.
