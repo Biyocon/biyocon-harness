@@ -22,7 +22,7 @@ import type {
   SubagentProvider,
   SubagentRun,
 } from '@deepseek-ai/dsh-subagent'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import ToolRuntime, { parameterSchemaSpecToJsonSchema } from '@deepseek-ai/dsh-tools'
 import type { ToolRunContext, ToolExecutionResult } from '@deepseek-ai/dsh-tools'
 import UserApproval from '@deepseek-ai/dsh-user-approval'
 import { WorkflowEngine, WorkflowRunId } from '@deepseek-ai/dsh-workflow'
@@ -821,6 +821,19 @@ describe('dsh-tool-conductor unit boundary', () => {
   it('enables parent routing only for an opted-in composition', async () => {
     const { ctx, parent } = await setup({ config: { subagentProvider: 'fresh', routeTasks: true } })
     expect((await execute(ctx, baseArgs, parent)).isError).toBe(false)
+  })
+
+  it('builds its description and new-run parameters from the engine intake contract', async () => {
+    const { ctx } = await setup()
+    const schema = ctx.tools.schemas().find(item => item.name === 'conductor')!
+    const contract = ConductorPresentation.conductorIntakeContract()
+    expect(schema.description).toContain(contract.instruction.choose)
+    expect(schema.description).toContain(contract.instruction.sources)
+    const { properties: { runId, ...properties }, ...rest } = schema.parameters as { properties: Record<string, unknown> }
+    const expected = parameterSchemaSpecToJsonSchema(contract.runRequest as never) as { properties: Record<string, unknown> }
+    expect(runId).toMatchObject({ type: 'string' })
+    expect(properties).toEqual(expected.properties)
+    expect(rest).toEqual(Object.fromEntries(Object.entries(expected).filter(([key]) => key !== 'properties')))
   })
 
   it('validates model authority fields even when a host invokes the tool callback directly', async () => {

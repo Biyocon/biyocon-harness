@@ -1,5 +1,5 @@
 /** Read-only report validation and the analysis producer/auditor/arbiter workflow. */
-import type { AnalysisEnvelope, CapturedReport, ConductorRun, ConductorStage, ReportCandidate, ReportDecision, SpecialistProblem } from './types.ts'
+import type { AnalysisEnvelope, CapturedReport, ConductorAdmission, ConductorRun, ConductorStage, ReportCandidate, ReportDecision, SpecialistProblem, SpecialistStatus } from './types.ts'
 import type { ConductorCheckpoint, ConductorDispatcher, ConductorOutcome } from './drive.ts'
 import { analysisReworkTarget, contentHash, reportProducer } from './intake.ts'
 import { recordGate } from './state.ts'
@@ -90,6 +90,29 @@ export function candidateProblem(value: unknown, run: ConductorRun): string | un
   return undefined
 }
 
+/** Defect classes an analysis specialist envelope may name. */
+export const ANALYSIS_ENVELOPE_DEFECTS = ['scope', 'plan', 'report', 'analysis'] as const
+/** A defect class an analysis specialist envelope may name. */
+export type AnalysisEnvelopeDefect = typeof ANALYSIS_ENVELOPE_DEFECTS[number]
+
+/**
+ * Explain why an analysis specialist cannot report a defect, when it cannot.
+ * An analysis defect belongs only to Auditor rework, and a plan defect needs a
+ * planning prerequisite before the reporting producer.
+ * @param admission - admitted immutable choices.
+ * @param stage - the reporting read-only stage.
+ * @param status - the envelope status.
+ * @param defect - the named defect class.
+ * @returns the problem message, or undefined when the driver accepts the defect.
+ */
+export function analysisDefectProblem(
+  admission: ConductorAdmission, stage: ConductorStage, status: SpecialistStatus, defect: AnalysisEnvelopeDefect,
+): string | undefined {
+  if (defect === 'analysis' && (stage !== 'auditor' || status !== 'rework')) return 'analysis defect is valid only for Auditor rework'
+  const prerequisite = stage === 'auditor' ? reportProducer(admission) : stage
+  if (defect === 'plan' && prerequisite === 'detective') return 'Detective analysis has no earlier planning prerequisite'
+  return undefined
+}
 /**
  * Reject analysis envelopes that request execution or violate report provenance.
  * @param value - structured output from an analysis specialist.
@@ -112,12 +135,12 @@ export function analysisEnvelopeProblem(value: unknown, stage: ConductorStage, r
     || !['ready', 'rework', 'blocked', 'failed'].includes(String(value.status))
     || !text(value.summary) || !materialReferences(value.material_ids, run)
     || !texts(value.blockers) || !texts(value.assumptions) || !texts(value.limitations)
-    || (value.defect !== undefined && (!text(value.defect) || !['scope', 'plan', 'report', 'analysis'].includes(value.defect)))) {
+    || (value.defect !== undefined && (!text(value.defect) || !(ANALYSIS_ENVELOPE_DEFECTS as readonly string[]).includes(value.defect)))) {
     return report('malformed analysis specialist envelope')
   }
-  if (value.defect === 'analysis' && (stage !== 'auditor' || value.status !== 'rework')) {
-    return report('analysis defect is valid only for Auditor rework')
-  }
+  const defectProblem = value.defect === undefined ? undefined
+    : analysisDefectProblem(run.admission, stage, value.status as SpecialistStatus, value.defect as AnalysisEnvelopeDefect)
+  if (defectProblem !== undefined) return report(defectProblem)
   if (value.status === 'ready' && value.blockers.length > 0) return report('ready analysis report cannot carry blockers')
   if (value.clarifications !== undefined && (value.status !== 'blocked' || !Array.isArray(value.clarifications)
     || value.clarifications.length === 0 || value.clarifications.length > 16
@@ -127,8 +150,6 @@ export function analysisEnvelopeProblem(value: unknown, stage: ConductorStage, r
     || new Set(value.clarifications.map(item => (item as { id: string }).id)).size !== value.clarifications.length)) {
     return report('analysis clarifications require unique read-only questions on a blocked report')
   }
-  const prerequisite = stage === 'auditor' ? reportProducer(run.admission) : stage
-  if (value.defect === 'plan' && prerequisite === 'detective') return report('Detective analysis has no earlier planning prerequisite')
   if (stage === 'auditor') {
     if (run.analysisChallenges.at(-1)?.candidateHash !== run.reportCandidates.at(-1)?.hash
       || run.analysisChallenges.at(-1)?.challenge.conclusion !== 'holds') {

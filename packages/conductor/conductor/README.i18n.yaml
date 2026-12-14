@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/conductor/conductor/README.md
-README.md: ef24528466bf8089eb565907884f8b9ea79c7e8d
-README.zh.md: 5a4a434e8b539720b09312dd8992f695f9389ca7
+README.md: 1771ade43e30f0da1c3dfc7f8820d9e84301b105
+README.zh.md: 368a1584e354a684427419f14ad463fd6e4eda97
