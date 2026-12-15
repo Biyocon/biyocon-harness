@@ -25,8 +25,15 @@ The branches below are superseded. They remain on the fork only as history. Do n
 | `codex/acp-goal-startup-diagnostics` | Master: SQLite startup diagnostics pinned in ACP goal snapshots. |
 | `codex/subagent-settlement-diagnostics` | Master: subagent settlement assertions that stay inspectable when they fail. |
 | `codex/subagent-control-fixture-lifecycle` | Master: subagent-control fixtures close their owners before scratch data is removed. |
+| `codex/rescope-check-ci` | Master: the rescope check tells Cordis runtime identities apart from package names. |
+| `codex/launcher-home-warning` | Master: the launcher pins `DSH_HOME` and warns about the official desktop app. |
+| `codex/skill-fixture-portable-paths` | Master: seeded skill display paths stay portable. |
+| `codex/question-composer-coverage` | Master: the generic question editor no longer needs a coverage exemption. |
+| `codex/api-proxy-coverage` | Master: the API proxy no longer needs a coverage exemption, and preset switches queue per session. |
 
 The owner decided two exceptions. The Detective search pages and saved-capture index that were merged into `codex/acp-persisted-wait-diagnostics` are not on master; they wait for the shared v6 design together with the Detective token budget, and no branch may land them before that design is approved. `codex/conductor-cost-benchmark` holds measurement evidence only; its pull request is closed, and the branch is kept because the v6 design reuses its figures.
+
+The owner also closed `codex/ci-bubblewrap-mirrors` (#110) on 15 December 2026. The mirror failure it worked around had not returned in the 60 CI runs since 9 December. The branch is kept; if the failure returns, a new branch recreates the change after the owner agrees.
 
 ## Alternatives considered
 

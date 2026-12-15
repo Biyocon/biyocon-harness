@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-12-14-superseded-codex-branches.md
-2026-12-14-superseded-codex-branches.md: 0eff74d93682379f0fa4da12840d2577786271d1
-2026-12-14-superseded-codex-branches.zh.md: da53274df4dfb2f332d77b368df67b9f28cebe33
+2026-12-14-superseded-codex-branches.md: 066717fc1c66cc6a939709515cf517708a941d57
+2026-12-14-superseded-codex-branches.zh.md: 1827c43f1f167c5ab8013f62d74c8a687b6805f0
