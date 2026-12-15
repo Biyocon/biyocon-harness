@@ -357,6 +357,15 @@ function err<T>(request: RpcRequest<unknown>, error: RpcError): RpcResponse<T> {
  * @param error - the thrown value.
  * @returns the refusal, or undefined when the caller should keep handling.
  */
+// A provider can reject with any value; formatting it must not throw out of the RPC envelope.
+function printable(error: unknown): string {
+  try {
+    return String(error)
+  } catch {
+    return 'unprintable rejection'
+  }
+}
+
 function presetFailure(request: RpcRequest<unknown>, error: unknown): RpcResponse<never> | undefined {
   if (error instanceof UnknownPresetError) {
     return err(request, {
@@ -1923,7 +1932,6 @@ export function createApiProxy(ctx: Context, defaults: ApiProxyDefaults): ApiPro
           let providerCallCount = 0
           let providerPageLimit = SESSION_SEARCH_RESULT_LIMIT
           while (authorized.length <= SESSION_SEARCH_RESULT_LIMIT) {
-            if (isAborted(signal)) return cancelled()
             if (providerCallCount >= SESSION_SEARCH_PROVIDER_CALL_LIMIT) {
               throw new Error(
                 `session search provider exceeded the ${SESSION_SEARCH_PROVIDER_CALL_LIMIT}-call work budget`,
@@ -2980,14 +2988,15 @@ export function createApiProxy(ctx: Context, defaults: ApiProxyDefaults): ApiPro
             if (refused !== undefined) return refused
             return err(request, {
               code: 'internal',
-              message: `failed to select agent preset "${agentPreset}": ${String(error)}`,
+              message: `failed to select agent preset "${agentPreset}": ${printable(error)}`,
               details: {},
             })
           }
         }
         const queued = presetSwitches.get(sessionId) ?? Promise.resolve()
-        const turn = queued.then(swap)
-        presetSwitches.set(sessionId, turn.catch(() => undefined))
+        // The next switch starts once this one settles, answered or thrown.
+        const turn = queued.then(swap, swap)
+        presetSwitches.set(sessionId, turn)
         try {
           return await turn
         } finally {
