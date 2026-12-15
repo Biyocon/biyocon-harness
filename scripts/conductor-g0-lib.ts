@@ -24,7 +24,7 @@ export interface ModelPrice {
 }
 
 /** Off-peak prices of the routes G0 measures. */
-export const OFF_PEAK_PRICES: Readonly<Record<string, ModelPrice>> = Object.freeze({
+const OFF_PEAK_PRICES: Readonly<Record<string, ModelPrice>> = Object.freeze({
   'deepseek-v4-flash': Object.freeze({ cacheHitInput: 0.003, cacheMissInput: 0.15, output: 0.6 }),
   'deepseek-v4-pro': Object.freeze({ cacheHitInput: 0.022, cacheMissInput: 0.66, output: 1.98 }),
 })
@@ -113,13 +113,13 @@ export class CostGuard {
 }
 
 /** One plain-data message of a G0 case; the runner turns it into a canonical message. */
-export type CaseMessage =
+type CaseMessage =
   | { role: 'user'; text: string }
   | { role: 'assistant'; text: string; toolCall?: { id: string; name: string; arguments: string } }
   | { role: 'tool'; callId: string; text: string }
 
 /** One tool schema offered by a G0 case. */
-export interface CaseTool {
+interface CaseTool {
   name: string
   description: string
   parameters: Record<string, unknown>

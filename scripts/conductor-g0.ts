@@ -36,7 +36,7 @@ const OFFICIAL_BASE_URL = 'https://api.deepseek.com'
 const KEYLESS_KEY_ENV = 'DSH_G0_KEYLESS_KEY'
 const KEYLESS_KEY = 'sk-g0-keyless-fixture'
 /** Models measured when `--models` is omitted. */
-export const DEFAULT_MODELS: readonly string[] = Object.freeze(['deepseek-v4-flash', 'deepseek-v4-pro'])
+const DEFAULT_MODELS: readonly string[] = Object.freeze(['deepseek-v4-flash', 'deepseek-v4-pro'])
 
 /** Transport below the adapter: the platform fetch, or a synthetic stand-in. */
 export type Transport = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
@@ -296,7 +296,7 @@ export async function runG0(options: G0RunOptions): Promise<G0Report> {
 }
 
 /** Parse the command line, run G0 and write the report. */
-export async function main(argv: readonly string[]): Promise<G0Report> {
+async function main(argv: readonly string[]): Promise<G0Report> {
   const { values } = parseArgs({
     args: [...argv],
     options: {
