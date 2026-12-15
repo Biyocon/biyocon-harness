@@ -12,7 +12,7 @@ The seeded skill disclosure renders a complete recorded tool result. On Windows,
 
 The [scenario](../../../../apps/web/tests/skill-tool-row.e2e.ts) realizes its native session header separately from its recorded events. Recorded display paths use the same workspace with forward slashes; the host retains its native cwd for ownership and persistence. Both spellings address the same Windows directory. The existing seed backend still validates and persists the log through its normal API.
 
-The browser compares the entire displayed instruction string with the seeded tool result, checks its base directory explicitly, and uses the display spelling when capturing the existing ARIA golden. Instructions, usage and the shared ACP recording remain unchanged. No product path handling or snapshot normalizer changes.
+Display text therefore has one portable spelling that the existing ARIA golden accepts on every platform. Instructions, usage and the shared ACP recording remain unchanged. No product path handling or snapshot normalizer changes.
 
 ## Alternatives considered
 
@@ -22,4 +22,4 @@ The browser compares the entire displayed instruction string with the seeded too
 
 ## Consequences
 
-The same golden checks the real persisted session and rendered disclosure on native Windows and Linux. Native session identity remains independent of the fixture's display spelling. This is a seeded rendering test; it does not claim a new skill execution or actual filesystem read.
+The same golden checks the real persisted session and rendered disclosure on native Windows and Linux. Native session identity remains independent of the fixture's display spelling.
