@@ -46,7 +46,7 @@ preset 将第九个档案，即显示为 The Emperor 的运行所有者，映射
 
 ## 与其他提案的关系
 
-这些导出是[共享流程视图](../../proposed/architecture/2026-11-13-conductor-shared-process-view-and-rollout.md)的静态输入；它们不增加运行解释。所有者问题的展示、NO-GO 所有者问题和按规模启动 Ralph 属于 [v6 设计](../../proposed/feature/2026-11-05-conductor-analysis-claim-verification.md)及其唯一的新 record 版本。应用只通过固定且经过资格验证的引擎交付获得这些导出。
+这些导出是[共享流程视图](../../proposed/architecture/2026-11-13-conductor-shared-process-view-and-rollout.md)的静态输入；它们不增加运行解释。所有者问题的展示、NO-GO 所有者问题和按规模启动 Ralph 属于 [v6 设计](../../proposed/feature/2026-11-11-conductor-v6-evidence-verification-and-budgets.md)及其唯一的新 record 版本。应用只通过固定且经过资格验证的引擎交付获得这些导出。
 
 ## Alternatives considered
 
@@ -62,4 +62,4 @@ preset 将第九个档案，即显示为 The Emperor 的运行所有者，映射
 
 ## Consequences
 
-宿主从同一个引擎导出读取流程、gate 措辞和准入规则，因此固定版本的引擎更新会让它们一起变化。v6 设计用 D1 这个标签指代与本说明不同的决定；引用时写明主题，而不只写标签。
+宿主从同一个引擎导出读取流程、gate 措辞和准入规则，因此固定版本的引擎更新会让它们一起变化。引用 v6 设计时写明主题，而不只写评审标签。

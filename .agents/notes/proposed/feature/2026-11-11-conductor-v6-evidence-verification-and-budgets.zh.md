@@ -6,13 +6,13 @@ Status: proposed
 
 ## 问题
 
-[#75 第二阶段](https://github.com/Biyocon/biyocon-harness/issues/75)、[#30 第二阶段](https://github.com/Biyocon/biyocon-harness/issues/30)与 [#58 B 阶段](https://github.com/Biyocon/biyocon-harness/issues/58)都需要必需的持久字段。分别分配版本会让相同格式号表示不兼容记录。引用哈希正确不等于事实有依据，Git commit 不能标识未提交工作，没有逐次调用记账的限制也无法约束并发子 agent 或披露不确定消耗。
+[#75 第二阶段](https://github.com/Biyocon/biyocon-harness/issues/75)、[#30 第二阶段](https://github.com/Biyocon/biyocon-harness/issues/30)与 [#58 B 阶段](https://github.com/Biyocon/biyocon-harness/issues/58)都需要必需的持久字段。分别分配版本会让相同格式号表示不兼容记录。引用哈希正确不等于事实有依据，Git commit 不能标识未提交工作，没有逐次调用记账的限制也无法约束并发子 agent 或披露不确定消耗。所有者 2026 年 12 月 13 日设计评审的两项决定同样改变持久记录，并纳入本格式：Arbiter 的 NO-GO 改为所有者问题，而不是终止性上报；Ralph 依据已记录的规模规则启动。
 
 ## 提案
 
 ### 所有权与版本分配
 
-Codex 维护唯一 schema 及版本分配，Claude review，所有者 merge。v6 是工作名称，不是已冻结 schema 或已分配发布编号。下述 provider 可行性 G0 先执行：其证据经 review 前，不冻结格式，也不开始 v6 实施。分配、实施及 merge 前重新检查已合并 master；编号占用时协调重新分配。本设计 PR 不增加运行时、格式升级或迁移。保留 rc.7，核心不依赖 Conductor。
+根据所有者 2026 年 12 月 13 日由 Claude 重建 Codex 设计分支的决定，Claude 维护唯一 schema 及版本分配，所有者 review 并 merge。v6 是工作名称，不是已冻结 schema 或已分配发布编号。下述 provider 可行性 G0 先执行：其证据经 review 前，不冻结格式，也不开始 v6 实施。分配、实施及 merge 前重新检查已合并 master；编号占用时协调重新分配。本设计 PR 不增加运行时、格式升级或迁移。保留 rc.7，核心不依赖 Conductor。
 
 本文负责合并后的未来字段与验收规则。[声明设计](2026-11-05-conductor-analysis-claim-verification.md)、[Detective 设计](2026-11-05-conductor-detective-evidence-budget.md)、[intake 决策](../../implemented/feature/2026-10-25-conductor-intake-and-report-completion.md)与[子 agent 限额决策](../../implemented/architecture/2026-11-02-reserved-child-identity-and-output-token-limit.md)保留各自独立理由及已交付行为。#75 第一阶段与 #58 A 阶段不需要 v6；其尚未合并实现不能视为 master 行为。所有者暂缓 #100，不接受 #105 作为价格优化，并保留 #106 两项研究；v6 不能静默要求这些 PR 先合并。
 
@@ -23,6 +23,12 @@ Codex 维护唯一 schema 及版本分配，Claude review，所有者 merge。v6
 固定 endpoint、adapter/provider 实现、实际模型版本、reasoning/tool 编码及模板。用 Unicode、转义 JSON、工具/history、长上下文和重试，把两种上界与完整报告输入比较，包括 cache-read。记录最大低估、所选余量、假设及拒绝输入；route 改变时重新验证。经验余量不是普遍证明。[官方 token 指南](https://api-docs.deepseek.com/quick_start/token_usage/)提供估算和离线 demo，不提供完整 route 保证。
 
 保留的 606 次调用可为离线校准提供依据，但不能证明当前固定 route 上的两种候选。**未经所有者明确批准，不发起新的付费模型调用。** G0 要求两种候选的上界/usage 结果经 review，选定保守上界，具备逐尝试传输可观察性/输出强制限制，并通过无密钥重试/拒绝测试。否则把限制交回 review：不冻结 schema、不升级 v6，也不宣传硬预算。本次修订只执行下文离线 checkpoint 大小估算。
+
+### G0 测量计划与费用上限
+
+G0 对 v6 预算可能使用的每条固定路由各执行一次。首个计划涵盖 DeepSeek adapter 的 `deepseek-flash` 与 `deepseek-v4-pro`；只有在某个受预算约束的 profile 选用 pi-ai adapter 时才包括它。每条路由发送 48 个请求：Unicode、转义 JSON、带历史的工具定义、缓存命中重复，以及六个最长 128k 输入 token 的长上下文。重试路径先用无密钥的假 transport 计数。每个请求的输出上限为 16 个 token，因此费用主要来自输入。
+
+按 2026 年 12 月 15 日读取的[官方价格](https://api-docs.deepseek.com/quick_start/pricing)，高峰时段缓存未命中输入价格为：`deepseek-flash` 每百万 token 0.30 美元，`deepseek-v4-pro` 每百万 token 1.32 美元。每条路由最多发送约 94 万输入 token，因此高峰时段费用最多约 0.28 美元和 1.24 美元，非高峰时段减半。请所有者批准所有 G0 调用合计 5 美元的硬上限，并在非高峰时段执行；达到上限即停止，并报告已测得的结果。获得批准前不发出任何调用。
 
 ### 必需的记录分组
 
@@ -47,9 +53,9 @@ Analysis 保存含声明的报告历史；verification 保存绑定候选的 aud
 
 Admission 除 `current-request` 外没有证据时，host 初始选择 `model_knowledge`。此模式下 dispatch 的子 agent，包括 critic、Auditor、Arbiter，仅获 structured output；禁止文件/图像/搜索/web 工具及工作区/来源内容注入，保留可信角色指令与问题。可以接受未验证重要声明，但整份报告必须带有 **“Bygger på modelviden, ikke verificeret mod kilder” / “Based on model knowledge, not source-verified”**，不能称为有文档依据或事实已验证。新来源需要新的已授权 intake。
 
-Admit 来源时初始选择 `source_backed`。所有者 D1 决策允许此例外：**Auditor 判断某个已 admit 来源与请求的分析无关时，报告退回带标签的 `model_knowledge`，不能仅因该无关性变为 `blocked`。** 接受前持久化仅追加决策，绑定 Auditor 可信子 agent/尝试、候选/audit 哈希、来源 ID/哈希及相关性理由。保留 capture 和此前已授权访问，不能伪装成从未 admit 来源。除整份报告必需 EN/DA 标签外，还须清楚显示理由和模式变化。所得候选不享有来源验证信用；以前评估仅为历史，不能成为已接受的 `source_verified` 声明。后续子 agent 使用受限模型知识视图，不从先前报告注入来源摘录。必要修订不能重置已花预算或 rework 额度；预算耗尽仍可产生 `incomplete`。
+Admit 来源时初始选择 `source_backed`。所有者关于无关来源的决策允许此例外：**Auditor 判断某个已 admit 来源与请求的分析无关时，报告退回带标签的 `model_knowledge`，不能仅因该无关性变为 `blocked`。** 接受前持久化仅追加决策，绑定 Auditor 可信子 agent/尝试、候选/audit 哈希、来源 ID/哈希及相关性理由。保留 capture 和此前已授权访问，不能伪装成从未 admit 来源。除整份报告必需 EN/DA 标签外，还须清楚显示理由和模式变化。所得候选不享有来源验证信用；以前评估仅为历史，不能成为已接受的 `source_verified` 声明。后续子 agent 使用受限模型知识视图，不从先前报告注入来源摘录。必要修订不能重置已花预算或 rework 额度；预算耗尽仍可产生 `incomplete`。
 
-`source_backed` 有效期间，任何重要未验证声明均阻止接受。附带未验证声明不能支持结论，每个出现位置均标注 **“Unverified / Ikke verificeret”**。Host 确定性处理重叠，并将标注文本绑定候选/audit/模式决策哈希。Auditor 判断相关性、重要性及支持；Arbiter 检查精确候选、challenge、audit 和模式决策。相关 admit 证据可修复时用 `revise`，关键验证不可获取时用 `blocked`，而非用它处理 D1 的无关来源回退。Producer/报告/来源指令或请求本身均不能选择或伪造降级。
+`source_backed` 有效期间，任何重要未验证声明均阻止接受。附带未验证声明不能支持结论，每个出现位置均标注 **“Unverified / Ikke verificeret”**。Host 确定性处理重叠，并将标注文本绑定候选/audit/模式决策哈希。Auditor 判断相关性、重要性及支持；Arbiter 检查精确候选、challenge、audit 和模式决策。相关 admit 证据可修复时用 `revise`，关键验证不可获取时用 `blocked`，而非用它处理无关来源回退。Producer/报告/来源指令或请求本身均不能选择或伪造降级。
 
 规范最终响应是包含已标注报告、由 host 呈现的 Conductor 工具结果，而不是额外的模型转述。接受报告时使用现有执行所属的 `concludeTurn()` 标记；Conductor 作用域的 request guard 拒绝已完成任务的后续父 agent 模型调用。不得丢弃竞争到达的 steering：保留到显式的新用户任务，或显示拒绝。终态呈现必须在真实已装配 preset 中工作，包括会延迟 context 的其他插件。UI、复制/导出与 Conductor SDK adapter 暴露同一规范文本及哈希。原始候选仍是明确未接受的草稿，不得伪装成最终报告。若现有终态工具投影不能满足某个 adapter，须在 review 中解决该缺口，再考虑增加通用核心机制。
 
@@ -109,6 +115,25 @@ Dispatch 前及接受验证或使用质量证据前立即观察身份。任何�
 
 终态 `incomplete` 记录原因、实际/保守扣账/预留/限额及明确遗漏范围。它不能成为完整 producer 候选、已接受报告或 GO，也不能在同一耗尽 run 中 resume。所有者重新请求的新 run 有新 ID 与显式新额度，绝不重写旧结果。UI 和 timeline 显示 **“Ufuldstændig — ikke færdigverificeret / Incomplete — verification unfinished”**，附带数量和遗漏。预算限制控制风险敞口，不证明节约价格。[#106](https://github.com/Biyocon/biyocon-harness/pull/106) 的两项公开研究尚未证明 A 阶段稳定净节约；预算验收不得隐藏失败或昂贵试验。
 
+### Arbiter NO-GO 时的所有者问题
+
+目前 Arbiter 的 NO-GO 会使运行以上报结束。v6 中它改为 Gate G 上可恢复的所有者问题，沿用现有所有者账本，而不新建路径：
+
+- NO-GO 记录与其问题共用一个持久的所有者问题来源。`OwnerQuestion.sourceKind` 在 `child` 之外增加 `gate`；`gate` 来源绑定运行、Gate G、Arbiter 的可信子 agent/尝试及精确决定哈希。解析器拒绝其他 gate 上的 `gate` 来源。
+- 所有者回答 **stop** 或 **rework**，并指定一个缺陷类别，取值与现有 `DefectClass` 相同。stop 以保留的 NO-GO 作为结果结束运行；rework 进入现有 gate 路由为该缺陷类别指定的阶段。
+- 每次 Gate G rework 消耗 `maxOwnerReassessmentsPerGate` 中的一次所有者重新评估，默认仍为 2。用尽后，下一个 NO-GO 不再提问，直接以上报结束运行。
+- `scope` 或 `plan` 缺陷与现有 gate rework 一样清除 baseline 和执行授权，因此任何写入前都需要新的 Gate C 批准。所有者回答本身从不授予 Gate C 或 GO。
+- 分析运行使用同一问题，其 rework 限于分析阶段。
+
+### 按已记录规模启动 Ralph
+
+目前 `maxRalphRounds` 在准入时固定，默认为 0。v6 中，是否启动 Ralph 遵循已记录的规模规则：
+
+- Strategist 的计划和 Headsman 的首个专家 envelope 各自带有必需的 `sizeSignal`，取值 `small`、`medium` 或 `large`，并附简短理由。信号缺失或格式错误时校验失败，从不默认为某个规模。
+- Headsman 的信号到达时，Conductor 应用一条固定且带版本的规则：任一信号为 `large`，或两个信号均为 `medium` 时运行 Ralph，且只在已准入的 `maxRalphRounds` 之内。任何 Ralph dispatch 之前，持久化规则版本、两个信号及决定。
+- 该规则从不提高 `maxRalphRounds`，从不在 Gate C 之前或 Headsman 之外启动 Ralph，也从不允许 Ralph 改变 scope、commit、push 或 merge。`maxRalphRounds` 为 0 时的 `large` 信号记录为已拒绝，而不是被忽略。
+- 每轮 Ralph 都通过与其他子 agent 相同的逐次调用账本预留预算。
+
 ### 交付与包所有权
 
 共享状态/解析/哈希/记账位于 `packages/conductor/conductor`；dispatch/guard/材料捕获位于 `packages/conductor/tool-conductor`；可信角色资源/preset 位于 Conductor；呈现位于其 UI 插件。任何通用 preflight/输入上界例外都在[核心依赖清单](../architecture/2026-11-05-conductor-core-dependencies.md)记录文件、理由及实际 PR 号。核心保持不依赖 Conductor。SDK 工作投影现有通用 checkpoint/tool 结果；新增事件或循环生命周期时更新两个 SDK 的预期输出并重新生成 catalog。
@@ -133,6 +158,9 @@ Dispatch 前及接受验证或使用质量证据前立即观察身份。任何�
 - Verification：Git dirty/untracked/deleted 与非 Git 候选、捕获/检查/audit 期间变化、cold resume、只读修复及拒绝写入/GO/批准转移，使用真实文件系统和已批准质量路径。
 - 记账：并发预留、重试序号、dispatch/结算前后 crash、重复/冲突 usage、缺失 cache 字段、reasoning 包含关系、provider 超额、后代归属及耗尽 rework/continuation，不得产生免费调用或重复扣账。证明不支持 provider 在 dispatch 前失败。
 - Keyless 可运行示例涵盖标注报告、带延迟 context/steering 的终态工具呈现、verification 入口、rework/resume 与 incomplete 输出。两个 SDK 投影及真实 preset GUI/GIF 证据保留规范标签、数量及不可用历史。真实模型公开试验报告完整价格及质量，包括失败；所有者 app/home 不受影响。
+- NO-GO 所有者问题：测试涵盖绑定精确 Arbiter 决定的 `gate` 来源、stop、按缺陷类别 rework、重新评估上限、scope 或 plan rework 后的新 Gate C，以及拒绝其他 gate 上的 `gate` 来源。
+- 按规模启动 Ralph：测试涵盖信号缺失或格式错误、规则的每种结果、持久化的规则版本、`maxRalphRounds` 为 0 时被拒绝的 `large` 信号，以及 Gate C 之前不启动 Ralph。
+- G0 调用不超过所有者批准的费用上限；报告写明上限、已发出的调用及实测费用。
 
 ## 风险
 

@@ -46,7 +46,7 @@ No process version is persisted. A run's record format selects its process descr
 
 ## Relation to other proposals
 
-These exports are the static input for the [shared process view](../../proposed/architecture/2026-11-13-conductor-shared-process-view-and-rollout.md); they add no run interpretation. Owner-question presentation, the NO-GO owner question and size-based Ralph belong to the [v6 design](../../proposed/feature/2026-11-05-conductor-analysis-claim-verification.md) and its single new record version. Applications receive the exports only through a pinned, qualified engine delivery.
+These exports are the static input for the [shared process view](../../proposed/architecture/2026-11-13-conductor-shared-process-view-and-rollout.md); they add no run interpretation. Owner-question presentation, the NO-GO owner question and size-based Ralph belong to the [v6 design](../../proposed/feature/2026-11-11-conductor-v6-evidence-verification-and-budgets.md) and its single new record version. Applications receive the exports only through a pinned, qualified engine delivery.
 
 ## Alternatives considered
 
@@ -62,4 +62,4 @@ Engine tests enumerate the nine profiles and derive every rework edge through th
 
 ## Consequences
 
-Hosts draw the process, gate wording and intake rule from one engine export, so a pinned engine update changes them together. The v6 design uses the label D1 for a different decision than this note; references name the topic, not only the label.
+Hosts draw the process, gate wording and intake rule from one engine export, so a pinned engine update changes them together. References to the v6 design name the topic, not a review label.

@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-11-11-conductor-v6-evidence-verification-and-budgets.md
-2026-11-11-conductor-v6-evidence-verification-and-budgets.md: c355a2990aeb517bcbc2673796c7c107bdd90618
-2026-11-11-conductor-v6-evidence-verification-and-budgets.zh.md: 1571ea663be1a957c3f2eb793dfc44cb3cefcc47
+2026-11-11-conductor-v6-evidence-verification-and-budgets.md: 63a03d105623b857d26070f9f6171cb345571b91
+2026-11-11-conductor-v6-evidence-verification-and-budgets.zh.md: f2b8787509348f996f9106bf0ffcee0f3e205f01
