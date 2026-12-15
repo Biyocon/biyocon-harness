@@ -2,7 +2,7 @@
 
 Biyocon Harness runs a local web server. The launcher `start-biyocon.bat` in `C:\Users\Biyocon\biyocon-harness` runs `start-biyocon.ps1`, which starts the server on port 10822 and opens `http://127.0.0.1:10822` in the default browser.
 
-Run only one Biyocon Harness server at a time. Every launch method below stores sessions in the same `DSH_HOME` (by default `%USERPROFILE%\.dsh`), and two servers writing the same sessions can overwrite each other's data. The launcher refuses to start a second server; the manual command in Method 2 does not check.
+Run only one Biyocon Harness server at a time. The launcher always sets `DSH_HOME` to `%USERPROFILE%\.dsh`. The manual command in Method 2 uses an inherited `DSH_HOME` when one is set and the same folder otherwise, so both methods share sessions unless you set `DSH_HOME` yourself. Two servers writing the same sessions can overwrite each other's data. The launcher refuses to start a second server; the manual command in Method 2 does not check.
 
 ## Method 1: Pin the Launcher
 
