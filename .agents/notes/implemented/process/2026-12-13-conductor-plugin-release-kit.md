@@ -16,6 +16,8 @@ The release asset is one Windows x64 kit that reproduces the accepted installati
 
 Windows x64 is supported. Linux is experimental and covered by CI only: it has not been accepted end to end, and the Landlock sandbox path for quality commands has not been exercised in an isolated machine. macOS is not supported. The [Council advice-receipt proposal](../../proposed/feature/2026-12-06-conductor-atomic-council-advice-receipts.md) is not part of the release. Relative to the 4a presets, exactly two preset files differ, the bounded `conductor-ralph` protocol and its asset manifest; the delivery receiver accepts only those two files with their committed hashes.
 
+Conductor 0.1.0-rc.8 is published the same way from master `3756a4953d074f2f39ccd02a7884b827128a7a46`, with the [process exports](../feature/2026-12-14-conductor-rc8-process-exports.md) and the owner portrait. Its packages keep version 0.1.0-rc.7: they are never published to a registry, and the kit identifies every archive by SHA-256 and SHA-512 integrity. All 200 local archives are rebuilt from that commit and the 339 external archives are unchanged. The candidate passed the offline delivery acceptance on its first attempt, with rollback to the rc.7 installation, which reread its own zstd data unchanged; exactly the reviewed preset files differ, including the new owner portrait. The published zip has SHA-256 `3810b364b59b39659a2f7c42fe24b8b0c53c2cd716a92131ccf59f5ef185039f`, and an install from it reproduced the accepted installation.
+
 ## Alternatives considered
 
 **Release upstream through deepseek-harness.** Rejected by the owner: the plugin must be releasable on its own and usable by other hosts.
