@@ -20,4 +20,4 @@ The [launcher](../../../../start-biyocon.ps1) sets `DSH_HOME` to `$HOME\.dsh` be
 
 ## Consequences
 
-The shortcut always selects the owner's standard home. An already-running server retains its own environment; opening its browser does not change its store. The launcher smoke executes the actual entry with synthetic process/listener queries and intercepted process launches, testing both desktop states without accessing session files or starting either app.
+The shortcut always selects the owner's standard home. An already-running server retains its own environment; opening its browser does not change its store. The manual `pnpm dsh web` command in the [taskbar guide](../../../../PIN_TO_TASKBAR_GUIDE.md) still honors an inherited `DSH_HOME`.
