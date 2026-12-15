@@ -29,7 +29,7 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
@@ -481,6 +481,16 @@ const VENDORED_LIBRARY = /^@deepseek-ai\\/(cosmokit|schemastery)(\\/|$)/
   })),
 ]
 
+/**
+ * Read only regular tracked files. A tracked symbolic link could point at a
+ * device or a file outside the repository, so it is never followed.
+ * @param path - absolute path of a tracked file.
+ * @returns whether the path is a regular file that is not a link.
+ */
+export function readableTrackedFile(path: string): boolean {
+  return lstatSync(path, { throwIfNoEntry: false })?.isFile() === true
+}
+
 /** Files the rescope must never rewrite. */
 function excluded(file: string): boolean {
   if (file === 'scripts/rescope-vendor.ts') return true // the mapping itself
@@ -529,14 +539,38 @@ function skipped(file: string, pattern: Pattern): boolean {
   return GENERIC_SKIPS.some(skip => skip.file === file && skip.upstream.includes(pattern.upstream))
 }
 
-function endsAtModuleSpecifier(prefix: string, markdown: boolean): boolean {
-  if (markdown) return /(?:\bfrom|\bimport|\bdeclare\s+module)\s*$|\b(?:import|require(?:\.resolve)?)\(\s*$/.test(prefix)
+// Comments between a keyword and its specifier are trivia. Only the end of a
+// fenced Markdown prefix matters, so strip comments from that tail alone.
+function markdownTail(prefix: string): string {
+  return prefix.slice(-512).replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*$/gm, '')
+}
+
+/**
+ * Scan JavaScript tokens, rescanning template continuations as the parser
+ * would: a `}` that closes a template substitution resumes the template text
+ * instead of ending a block, so later tokens keep their real context.
+ */
+function lastTokens(prefix: string, count: number): string[] {
   const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, prefix)
+  const templates: number[] = []
   const tail: string[] = []
-  while (scanner.scan() !== ts.SyntaxKind.EndOfFileToken) {
+  for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
+    if (token === ts.SyntaxKind.TemplateHead) templates.push(0)
+    const depth = templates.at(-1)
+    if (token === ts.SyntaxKind.OpenBraceToken && depth !== undefined) templates[templates.length - 1] = depth + 1
+    else if (token === ts.SyntaxKind.CloseBraceToken && depth !== undefined) {
+      if (depth > 0) templates[templates.length - 1] = depth - 1
+      else if (scanner.reScanTemplateToken(false) === ts.SyntaxKind.TemplateTail) templates.pop()
+    }
     tail.push(scanner.getTokenText())
-    if (tail.length > 4) tail.shift()
+    if (tail.length > count) tail.shift()
   }
+  return tail
+}
+
+function endsAtModuleSpecifier(prefix: string, markdown: boolean): boolean {
+  if (markdown) return /(?:\bfrom|\bimport|\bdeclare\s+module)\s*$|\b(?:import|require(?:\.resolve)?)\(\s*$/.test(markdownTail(prefix))
+  const tail = lastTokens(prefix, 4)
   const last = tail.at(-1)
   if (last === 'from' || last === 'import') return true
   if (last === 'module' && tail.at(-2) === 'declare') return true
@@ -699,6 +733,7 @@ function main(): void {
 
   for (const file of files) {
     const path = resolve(root, file)
+    if (!readableTrackedFile(path)) continue
     const before = readFileSync(path, 'utf8')
     const { text: after, lines } = rewrite(before, file, all)
     if (after === before) continue
