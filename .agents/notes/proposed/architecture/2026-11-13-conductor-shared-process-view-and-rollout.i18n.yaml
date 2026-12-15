@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-11-13-conductor-shared-process-view-and-rollout.md
-2026-11-13-conductor-shared-process-view-and-rollout.md: 537d3bcc001f93ac0d6442cbe8b740412fd87b87
-2026-11-13-conductor-shared-process-view-and-rollout.zh.md: 7ec7383f4865774fe5bce1f7961c0e895a903759
+2026-11-13-conductor-shared-process-view-and-rollout.md: 3eaf59594dfc15629683b20d2f35f93822d69c02
+2026-11-13-conductor-shared-process-view-and-rollout.zh.md: c7e0b09b0b13b2bd4085572fcb6716916672aabf

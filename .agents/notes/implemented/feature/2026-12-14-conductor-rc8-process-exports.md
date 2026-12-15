@@ -38,7 +38,7 @@ The presets map a ninth profile, the run owner displayed as The Emperor, to its 
 
 ### Intake contract (D8)
 
-`conductorIntakeContract()` returns the instruction text for choosing purpose, entry and deliverable, the selection fields `admitIntake` accepts, and the complete new-run parameters. The `conductor` tool builds its description and new-run parameters from it, and the model-facing text is unchanged. `prepareRunRequest` and `admitRunRequest` hold the tool's new-run checks, including `requireAnalysisCriteria`, so any host rejects an analysis without measurable acceptance criteria before a run exists. Resuming a run stays specific to the tool.
+`conductorIntakeContract()` returns the instruction text for choosing purpose, entry and deliverable, the selection fields `admitIntake` accepts, and the complete new-run parameters. The `conductor` tool builds its description and new-run parameters from it, and the model-facing text is unchanged. `prepareRunRequest` and `admitRunRequest` hold the tool's new-run checks, including `requireAnalysisCriteria`, so any host rejects an analysis without acceptance criteria before a run exists. The validator checks that the criteria are present, normalized and distinct; the intake instruction asks for measurable criteria, and no code judges measurability. Resuming a run stays specific to the tool.
 
 ### Historical runs
 

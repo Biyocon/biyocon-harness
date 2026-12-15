@@ -38,7 +38,7 @@ preset 将第九个档案，即显示为 The Emperor 的运行所有者，映射
 
 ### 准入契约（D8）
 
-`conductorIntakeContract()` 返回选择 purpose、entry 与 deliverable 的指令文本、`admitIntake` 接受的选择字段，以及完整的新运行参数。`conductor` 工具由此生成其描述和新运行参数，模型看到的文本保持不变。`prepareRunRequest` 和 `admitRunRequest` 包含工具的新运行检查，包括 `requireAnalysisCriteria`，因此任何宿主都会在运行存在之前拒绝缺少可度量验收标准的分析。恢复运行仍只属于工具。
+`conductorIntakeContract()` 返回选择 purpose、entry 与 deliverable 的指令文本、`admitIntake` 接受的选择字段，以及完整的新运行参数。`conductor` 工具由此生成其描述和新运行参数，模型看到的文本保持不变。`prepareRunRequest` 和 `admitRunRequest` 包含工具的新运行检查，包括 `requireAnalysisCriteria`，因此任何宿主都会在运行存在之前拒绝缺少验收标准的分析。校验器检查标准存在、已规范化且不重复；准入指令要求可度量的标准，但没有代码判断其是否可度量。恢复运行仍只属于工具。
 
 ### 历史运行
 
