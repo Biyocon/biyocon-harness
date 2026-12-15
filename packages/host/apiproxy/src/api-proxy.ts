@@ -357,6 +357,15 @@ function err<T>(request: RpcRequest<unknown>, error: RpcError): RpcResponse<T> {
  * @param error - the thrown value.
  * @returns the refusal, or undefined when the caller should keep handling.
  */
+// A provider can reject with any value; formatting it must not throw out of the RPC envelope.
+function printable(error: unknown): string {
+  try {
+    return String(error)
+  } catch {
+    return 'unprintable rejection'
+  }
+}
+
 function presetFailure(request: RpcRequest<unknown>, error: unknown): RpcResponse<never> | undefined {
   if (error instanceof UnknownPresetError) {
     return err(request, {
@@ -2979,7 +2988,7 @@ export function createApiProxy(ctx: Context, defaults: ApiProxyDefaults): ApiPro
             if (refused !== undefined) return refused
             return err(request, {
               code: 'internal',
-              message: `failed to select agent preset "${agentPreset}": ${String(error)}`,
+              message: `failed to select agent preset "${agentPreset}": ${printable(error)}`,
               details: {},
             })
           }

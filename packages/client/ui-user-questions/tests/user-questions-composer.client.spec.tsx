@@ -106,6 +106,8 @@ describe('QuestionComposer', () => {
     expect(await screen.findByText('connection unavailable')).toBeTruthy()
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Luk alle spørgsmål' }).disabled).toBe(false)
     expect(screen.getByRole('radio', { name: '研究潜力型' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Luk alle spørgsmål' }))
+    await vi.waitFor(() => { expect(respond).toHaveBeenCalledTimes(2) })
   })
 
   it('collects single, custom, and multi-select answers before one batch submit', () => {

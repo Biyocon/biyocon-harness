@@ -235,13 +235,15 @@ describe('blank session preset switching', () => {
     }
   })
 
-  it('recovers the serialization queue after a provider throws a non-stringifiable rejection', async () => {
+  it('answers a non-stringifiable provider rejection inside the RPC envelope and recovers the queue', async () => {
     const { api, ctx } = await harness(['standard', 'minimal'])
     try {
       const sessionId = SessionId('unexpected-switch-rejection')
       expect((await api.sessions.create(request({ sessionId }))).result.ok).toBe(true)
       vi.spyOn(ctx.agentPresets, 'recompose').mockRejectedValueOnce(Object.create(null) as unknown)
-      await expect(api.agentPresets.select(request({ sessionId, agentPreset: 'minimal' }))).rejects.toBeInstanceOf(TypeError)
+      expect((await api.agentPresets.select(request({ sessionId, agentPreset: 'minimal' }))).result).toMatchObject({
+        ok: false, error: { code: 'internal', message: 'failed to select agent preset "minimal": unprintable rejection' },
+      })
       expect((await api.agentPresets.select(request({ sessionId, agentPreset: 'minimal' }))).result.ok).toBe(true)
     } finally {
       await ctx.fiber.dispose()
