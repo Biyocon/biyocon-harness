@@ -1,6 +1,0 @@
-# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-12-14-conductor-rc8-process-exports.md
-2026-12-14-conductor-rc8-process-exports.md: fcec90d04899446ce949cf6271bc040e0489958e
-2026-12-14-conductor-rc8-process-exports.zh.md: a82a5ac48451b4bf8bef5eca1c75cc7d047f2b06

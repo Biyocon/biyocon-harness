@@ -16,6 +16,8 @@ Conductor 0.1.0-rc.7 作为预发布版本发布在私有仓库 [Biyocon/conduct
 
 Windows x64 受支持。Linux 为实验性，仅由 CI 覆盖：它尚未通过端到端验收，质量命令的 Landlock 沙箱路径也未在隔离机器中验证。macOS 不受支持。[Council 建议回执提案](../../proposed/feature/2026-12-06-conductor-atomic-council-advice-receipts.md) 不属于本次发布。与 4a 的预置文件相比，恰好有两个预置文件不同，即已限定边界的 `conductor-ralph` 协议及其资产清单；交付接收端只接受这两个文件及其已提交的哈希。
 
+Conductor 0.1.0-rc.8 以同样方式从 master `3756a4953d074f2f39ccd02a7884b827128a7a46` 发布，包含[流程导出](../feature/2026-12-14-conductor-rc8-process-exports.md)和所有者肖像。其包保持 0.1.0-rc.7 版本：它们从不发布到任何 registry，套件以 SHA-256 和 SHA-512 完整性标识每个归档。全部 200 个本地归档都从该 commit 重新构建，339 个外部归档保持不变。候选首次即通过离线交付验收，包括回滚到 rc.7 安装；该安装原样重读了自己的 zstd 数据。与已审阅的 preset 相比，恰好只有经审阅的文件不同，其中包括新的所有者肖像。发布的 zip 的 SHA-256 为 `3810b364b59b39659a2f7c42fe24b8b0c53c2cd716a92131ccf59f5ef185039f`，从该 zip 安装重现了已验收的安装。
+
 ## 已考虑的替代方案
 
 **通过 deepseek-harness 向上游发布。** 被所有者否决：插件必须能够独立发布，并可供其他宿主使用。
