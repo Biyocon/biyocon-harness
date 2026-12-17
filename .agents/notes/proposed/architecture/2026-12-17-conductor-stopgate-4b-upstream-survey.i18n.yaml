@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-12-17-conductor-stopgate-4b-upstream-survey.md
-2026-12-17-conductor-stopgate-4b-upstream-survey.md: 9e379346f5c719dcba40b6be617b8eba907c6556
-2026-12-17-conductor-stopgate-4b-upstream-survey.zh.md: 8e898ce520b582b65ccb2dab877b2b8914f07754
+2026-12-17-conductor-stopgate-4b-upstream-survey.md: 669978825a3fd21033da74bd9bd3da9d43dcb51a
+2026-12-17-conductor-stopgate-4b-upstream-survey.zh.md: e6d6c0705624269a8d5403226e95b19fd3a93c3c
