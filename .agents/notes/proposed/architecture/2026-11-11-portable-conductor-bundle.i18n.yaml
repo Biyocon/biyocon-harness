@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-11-11-portable-conductor-bundle.md
-2026-11-11-portable-conductor-bundle.md: c5c0c71fd9a698acfc0c344ad2314cf3f4a2012f
-2026-11-11-portable-conductor-bundle.zh.md: f0556877673208cca7fef1ca89c5cc93386cc4ce
+2026-11-11-portable-conductor-bundle.md: 9333dd269ea8958799d939efa39b2f0c7676f4fc
+2026-11-11-portable-conductor-bundle.zh.md: 8963f492df8146cf410ce997448ddac245e8f603

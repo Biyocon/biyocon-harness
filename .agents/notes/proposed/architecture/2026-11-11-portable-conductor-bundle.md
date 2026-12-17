@@ -67,7 +67,7 @@ Stopgate 4a is a keyless clean rc.7 installation using only packed artifacts, th
 
 **Status, 13 December 2026.** Stopgate 4a has passed in an offline Windows guest, and Conductor 0.1.0-rc.7 ships as a private prerelease kit for Windows x64 ([release kit note](../../implemented/process/2026-12-13-conductor-plugin-release-kit.md)). That kit is not the public release described above: stopgate 4b, owned package names, the audits and the host compatibility matrix remain open, and this proposal stays proposed.
 
-**Status, 17 December 2026.** The [4b survey](2026-12-17-conductor-stopgate-4b-upstream-survey.md) against upstream `dsh-v0.3.0-rc.4` finds that a thin host bundle alone cannot pass 4b there: the session layer refuses Conductor's required events, and the child identity and output-limit seams are missing. The owner chooses a path before more 4b work.
+**Status, 17 December 2026.** The [4b survey](2026-12-17-conductor-stopgate-4b-upstream-survey.md) against upstream `dsh-v0.3.0-rc.4` finds that a thin host bundle alone cannot pass 4b there: the session layer refuses Conductor's required events, and the cumulative child output limit is missing. The owner chooses a path before more 4b work.
 
 ## Risks
 

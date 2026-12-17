@@ -67,7 +67,7 @@ Conductor 运行引擎已分为可复用的软件包，但已安装的产品还�
 
 **状态，2026 年 12 月 13 日。** Stopgate 4a 已在离线 Windows 客户机中通过，Conductor 0.1.0-rc.7 作为面向 Windows x64 的私有预发布套件发布（[发布套件说明](../../implemented/process/2026-12-13-conductor-plugin-release-kit.md)）。该套件并非上文所述的公开发布：stopgate 4b、自有包名称、各项审计和宿主兼容性矩阵仍未完成，本提案继续保持 proposed 状态。
 
-**状态，2026 年 12 月 17 日。** 针对上游 `dsh-v0.3.0-rc.4` 的 [4b 调查](2026-12-17-conductor-stopgate-4b-upstream-survey.md)发现，仅靠轻量宿主 bundle 无法在那里通过 4b：会话层拒绝 Conductor 的必需事件，子会话身份与输出上限接缝也缺失。在继续 4b 工作之前，由所有者选择路径。
+**状态，2026 年 12 月 17 日。** 针对上游 `dsh-v0.3.0-rc.4` 的 [4b 调查](2026-12-17-conductor-stopgate-4b-upstream-survey.md)发现，仅靠轻量宿主 bundle 无法在那里通过 4b：会话层拒绝 Conductor 的必需事件，子会话的累计输出上限也缺失。在继续 4b 工作之前，由所有者选择路径。
 
 ## 风险
 

@@ -16,14 +16,14 @@ Status: proposed
 |---|---|---|---|
 | 四个 Conductor 包的包身份 | 所有依赖都在 workspace 中解析。 | 27 个第一方依赖中有 25 个存在，版本为 0.3.0-rc.4 或为内置的 vendor 包。`dsh-client-runtime` 和 `dsh-invariants` 不存在。`dsh-tool-ralph` 移到了 `packages/experimental`。内置 Cordis 为 4.2.1，而非 4.0.1。 | 缺口 |
 | 会话日志格式与必需的 Conductor 事件 (#115) | 会话格式 0。bundle 范围的准入在回放前注册七种 `conductor/*` 事件。 | 会话格式 4，带从 0 开始的相邻迁移链。[存储契约](https://github.com/deepseek-ai/deepseek-harness/tree/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/session/session-persistence/src)（`storage-contract.ts`）拒绝静态已知集合之外且未标记为可忽略的任何事件类型。插件记录使用独立的 `plugin:` 命名空间（[`PluginRecordMap`](https://github.com/deepseek-ai/deepseek-harness/blob/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/core/session/src/types.ts)），位于已发布 schema 之外，没有 bundle 范围的准入。 | 缺口：Conductor 事件会被拒绝 |
-| 预留子会话身份与累计输出上限 (#64) | 激活前的 `reservedSessionId`；跨调用的输出上限，包括推理。 | [`SubagentStartRequest`](https://github.com/deepseek-ai/deepseek-harness/blob/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/subagent/subagent/src/types.ts) 提供 `agentPreset`、`agentOptions`（模型与输出 token 覆盖）、`outputSchema` 和 `maxDepth`。没有激活前预留的身份，也没有累计上限。 | 缺口 |
+| 预留子会话身份与累计输出上限 (#64) | 激活前的 `reservedSessionId`；跨调用的输出上限，包括推理。 | [`SubagentStartRequest`](https://github.com/deepseek-ai/deepseek-harness/blob/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/subagent/subagent/src/types.ts) 提供 `agentPreset`、`agentOptions`（模型与输出 token 覆盖）、`outputSchema` 和 `maxDepth`。本地子会话可通过 `SubagentActivationSpec.childId` 和 [`SubagentRuntime.startActivation`](https://github.com/deepseek-ai/deepseek-harness/blob/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/subagent/subagent/src/index.ts) 使用预留身份。未找到包括推理在内的跨调用上限。 | 身份已有；累计上限是缺口 |
 | 受信任的子会话工具守卫与 workflow 到子会话的组合 (#5, #6) | 子会话工具守卫，以及通过 workflow worker 宿主的能力传递。 | 在 subagent、workflow 和 agent 包中按标识符搜索未找到。workflow 包已重构，没有 worker-thread 宿主。 | 可能是缺口；需在试验中确认 |
 | 类型化的所有者回答 (#54, #71) | 带持久接受与 RPC 验证的所有者意图和回答。 | [用户问题](https://github.com/deepseek-ai/deepseek-harness/blob/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/interaction/user-questions/src/types.ts)有带标签的展示 `intent`，只改变展示，从不改变协议。 | 部分：所有者卡片可使用 intent，但持久的所有者回答验证没有接缝 |
 | preset 安装 (#112) | 包内 preset 根目录。 | `dsh.bundle.patch` 中的声明式 preset 行；`presetRoot` 已移除。 | 机制不同，符合预期；由轻量宿主 bundle 适配 |
 | 依赖工具的 prompt 段落 (#99) | system prompt 中的 `PromptSection.requiresTools`。 | system-prompt 包中未找到等价物。 | 可能是缺口 |
 | Windows 修复 (#121–#123) | 已合并。 | 按标识符未找到；JSONL 存储有自己的根目录规则。 | 未知；需在试验中检查 |
 
-结论：在 0.3.0-rc.4 上进行打包安装与回放试验会在回放前失败，因为会话层拒绝 Conductor 的必需事件，critic 也会失去其身份与预算保证。仅靠轻量宿主 bundle，stopgate 4b 无法在该上游版本上通过。所有者已决定不向上游贡献 Conductor，因此不能指望上游提供这些通用接缝。现在运行离线试验只会确认此表。
+结论：在 0.3.0-rc.4 上进行打包安装与回放试验会在回放前失败，因为会话层拒绝 Conductor 的必需事件，critic 也会失去其输出预算保证。仅靠轻量宿主 bundle，stopgate 4b 无法在该上游版本上通过。所有者已决定不向上游贡献 Conductor，因此不能指望上游提供这些通用接缝。现在运行离线试验只会确认此表。
 
 在继续 4b 工作之前，所有者选择一条路径：
 
