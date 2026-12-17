@@ -11,6 +11,7 @@
 import { attributionHeaders, CONTEXT_WINDOW_EXCEEDED_CODE, isContextWindowExceededError, isQuotaExceededError, LlmAdapter, LlmError, ProviderRequestId, QUOTA_EXCEEDED_CODE, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
 import type {
   GenerateOptions,
+  LlmAttemptRequest,
   LlmModelInfo,
   LlmProviderInfo,
   LlmResolvedModelInfo,
@@ -24,7 +25,7 @@ import { serializeRequest } from './serialize.ts'
 import type { RequestDefaults } from './serialize.ts'
 import { parseSse } from './sse.ts'
 import { translate } from './translate.ts'
-import type { WireError } from './types.ts'
+import type { WireError, WireRequest } from './types.ts'
 
 /** One optional model entry advertised by the direct-fetch adapter. */
 export interface DeepSeekCatalogModel {
@@ -92,6 +93,8 @@ export const DEFAULT_CONTEXT_WINDOW = 1_000_000
 /** Default per-request output-token cap. */
 export const DEFAULT_MAX_TOKENS = 256_000
 const STREAM_IDLE_TIMEOUT_CODE = 'LLM_STREAM_IDLE_TIMEOUT'
+/** Serializer identity reported to a per-send preflight; bump when the wire body shape changes. */
+export const DEEPSEEK_SERIALIZER_ID = 'dsh-llm-deepseek/chat-completions@1'
 const OFF_REASONING_EFFORT = ReasoningEffortId('off')
 const LOW_REASONING_EFFORT = ReasoningEffortId('low')
 const HIGH_REASONING_EFFORT = ReasoningEffortId('high')
@@ -129,6 +132,36 @@ function providerRetryAfterMs(value: string | null): number | undefined {
 function requestId(headers: Headers): ReturnType<typeof ProviderRequestId> | undefined {
   const value = headers.get('x-request-id') ?? headers.get('x-deepseek-request-id')
   return value === null || value.length === 0 ? undefined : ProviderRequestId(value)
+}
+
+/** Lowercase hexadecimal SHA-256 of UTF-8 bytes. */
+async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+  return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
+/**
+ * Describe one frozen send without headers, credentials or request text.
+ * @param provider - provider route of the call.
+ * @param url - endpoint the body is sent to.
+ * @param body - serialized wire request.
+ * @param bytes - UTF-8 bytes of the exact body that will be sent.
+ * @returns deep-frozen attempt facts.
+ */
+async function attemptRequest(provider: string, url: URL, body: WireRequest, bytes: Uint8Array<ArrayBuffer>): Promise<LlmAttemptRequest> {
+  const reasoning = body.reasoning_effort ?? body.thinking?.type
+  return Object.freeze({
+    provider,
+    model: body.model,
+    endpoint: `${url.origin}${url.pathname}`,
+    serializer: DEEPSEEK_SERIALIZER_ID,
+    bodyBytes: bytes.byteLength,
+    bodySha256: await sha256Hex(bytes),
+    ...body.max_tokens === undefined ? {} : { maxTokens: body.max_tokens },
+    ...reasoning === undefined ? {} : { reasoning },
+    messageCount: body.messages.length,
+    toolCount: body.tools?.length ?? 0,
+  })
 }
 
 /**
@@ -203,6 +236,9 @@ export class DeepSeekAdapter extends LlmAdapter {
         : modelInfo(provider, configured),
       context: { contextWindow },
       defaultMaxTokens: configured?.maxTokens ?? connection.maxTokens,
+      // Every send passes through `request()`, which runs the preflight
+      // after the final body exists and before the one fetch it guards.
+      supportsAttemptPreflight: true,
       ...new URL(connection.baseURL).origin === 'https://api.deepseek.com'
         ? { enforcesMaxTokensIncludingReasoning: true as const }
         : {},
@@ -304,6 +340,19 @@ export class DeepSeekAdapter extends LlmAdapter {
     // Prepared outside the try so the TRANSPORT label below covers exactly the
     // transport boundary, never a serialization failure.
     const payload = JSON.stringify(body)
+    const url = new URL(`${connection.baseURL}/chat/completions`)
+    if (options.attemptPreflight !== undefined) {
+      // The bytes described here are the bytes sent below: fetch receives the
+      // same encoded body, so the digest cannot drift from the request.
+      const bytes = new TextEncoder().encode(payload)
+      const attempt = await attemptRequest(options.provider, url, body, bytes)
+      try {
+        await options.attemptPreflight(attempt, signal)
+      } catch (error: unknown) {
+        if (signal.aborted || error instanceof LlmError) throw error
+        throw new LlmError('DeepSeek send refused by its preflight', 'ATTEMPT_REFUSED', { cause: error })
+      }
+    }
     const headers = {
       'authorization': `Bearer ${apiKey}`,
       'content-type': 'application/json',
@@ -327,6 +376,9 @@ export class DeepSeekAdapter extends LlmAdapter {
         headers,
         body: payload,
         signal,
+        // A followed 307/308 would resend the body to another endpoint without
+        // a preflight, so a preflighted send fails on any redirect instead.
+        ...options.attemptPreflight === undefined ? {} : { redirect: 'error' as const },
       })
     } catch (error: unknown) {
       // The outer stream distinguishes caller cancellation and watchdog expiry.

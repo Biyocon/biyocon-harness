@@ -484,9 +484,53 @@ interface LlmResolvedModelInfo extends LlmModelInfo {
   defaultMaxTokens?: number
   /** Exact route enforces `maxTokens` across generated output, including reasoning tokens. */
   enforcesMaxTokensIncludingReasoning?: true
+  /** Exact route calls {@link GenerateOptions.attemptPreflight} once before every actual provider send. */
+  supportsAttemptPreflight?: true
   /** Adapter-owned selectable reasoning levels when exposed. */
   reasoning?: LlmModelReasoningInfo
 }
+```
+
+```ts type-equiv
+/**
+ * Non-secret facts about one actual provider send, frozen after the adapter
+ * built the final request body and before transport. Never carries headers,
+ * credentials, or request text: the body is identified by size and digest.
+ */
+interface LlmAttemptRequest {
+  /** Registered provider route that dispatched the send. */
+  readonly provider: string
+  /** Wire model id in the serialized request. */
+  readonly model: string
+  /** Endpoint origin and path the body is sent to, without query or credentials. */
+  readonly endpoint: string
+  /** Adapter-owned identity and version of the serializer that produced the body. */
+  readonly serializer: string
+  /** UTF-8 byte length of the complete serialized request body. */
+  readonly bodyBytes: number
+  /** Lowercase hexadecimal SHA-256 of that body. */
+  readonly bodySha256: string
+  /** Output-token cap sent on the wire, when any. */
+  readonly maxTokens?: number
+  /** Wire reasoning or thinking settings that affect output, when any. */
+  readonly reasoning?: string
+  /** Number of wire messages, including any system message. */
+  readonly messageCount: number
+  /** Number of tool definitions sent. */
+  readonly toolCount: number
+}
+```
+
+```ts type-equiv
+/**
+ * Host-owned callback run by a supporting adapter once per actual provider
+ * send, after the final request body exists and immediately before transport.
+ * A rejection prevents that send; the call then fails with the rejection.
+ * Each send, including every retry, gets its own call.
+ * @param attempt - frozen non-secret facts about the send.
+ * @param signal - the send's cancellation signal.
+ */
+type LlmAttemptPreflight = (attempt: LlmAttemptRequest, signal: AbortSignal) => Promise<void>
 ```
 
 ```ts type-equiv
@@ -511,6 +555,13 @@ interface GenerateOptions {
   maxTokens?: number
   /** Host-only assurance: reject if the active adapter cannot enforce maxTokens including reasoning. Never serialized to provider wire. */
   requireOutputTokenLimit?: true
+  /**
+   * Host-only per-send hook; see {@link LlmAttemptPreflight}. The runtime
+   * rejects the call with `UNSUPPORTED_ATTEMPT_PREFLIGHT` when the exact route
+   * does not advertise {@link LlmResolvedModelInfo.supportsAttemptPreflight}
+   * or the provider retry policy is `always`. Never serialized to provider wire.
+   */
+  attemptPreflight?: LlmAttemptPreflight
   /**
    * Stop sequences: generation halts as soon as the model produces any one of
    * these strings (adapters map to the provider's stop field, e.g. OpenAI
@@ -870,7 +921,7 @@ async prepareCall(config: LlmCallConfig, signal?: AbortSignal): Promise<Prepared
 stream(options: GenerateOptions): AsyncIterable<StreamChunk>
 ```
 
-Source: [`packages/llm/llm/src/index.ts:286`](../../packages/llm/llm/src/index.ts)
+Source: [`packages/llm/llm/src/index.ts:289`](../../packages/llm/llm/src/index.ts)
 
 <a id="llm-events"></a>
 

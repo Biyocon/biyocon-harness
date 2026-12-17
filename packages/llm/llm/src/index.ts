@@ -151,6 +151,9 @@ export function assertUsableApiKey(raw: string, pkg: string, ref: string): strin
   )
 }
 
+/** Error code for a per-send preflight the exact route or its retry policy cannot honor. */
+export const UNSUPPORTED_ATTEMPT_PREFLIGHT_CODE = 'UNSUPPORTED_ATTEMPT_PREFLIGHT'
+
 /** One model call whose config and adapter registration were resolved together. */
 export interface PreparedLlmCall {
   /** Detached, deep-frozen config with any adapter-owned default materialized. */
@@ -676,6 +679,9 @@ export class LlmRuntime extends Service {
       ...resolved.enforcesMaxTokensIncludingReasoning === true
         ? { enforcesMaxTokensIncludingReasoning: true }
         : {},
+      ...resolved.supportsAttemptPreflight === true
+        ? { supportsAttemptPreflight: true }
+        : {},
     }
     const reasoning = resolved.reasoning
     if (reasoning === undefined) return info
@@ -874,13 +880,27 @@ export class LlmRuntime extends Service {
         : Object.isFrozen(options)
           ? deepFreeze({ ...options, ...resolvedConfig })
           : { ...options, ...resolvedConfig }
-      if (resolvedOptions.requireOutputTokenLimit === true) {
+      if (resolvedOptions.requireOutputTokenLimit === true || resolvedOptions.attemptPreflight !== undefined) {
         const exact = await this.resolveModelInfoFor(registration, resolvedOptions.model, resolvedOptions.signal)
-        if (!exact.enforcesMaxTokensIncludingReasoning) {
+        if (resolvedOptions.requireOutputTokenLimit === true && !exact.enforcesMaxTokensIncludingReasoning) {
           throw new LlmError(
             `provider "${resolvedOptions.provider}" model "${resolvedOptions.model}" cannot enforce maxTokens including reasoning`,
             'UNSUPPORTED_OUTPUT_TOKEN_LIMIT',
           )
+        }
+        if (resolvedOptions.attemptPreflight !== undefined) {
+          if (exact.supportsAttemptPreflight !== true) {
+            throw new LlmError(
+              `provider "${resolvedOptions.provider}" model "${resolvedOptions.model}" cannot run a preflight before every provider send`,
+              UNSUPPORTED_ATTEMPT_PREFLIGHT_CODE,
+            )
+          }
+          if (registration.retryPolicy.mode === 'always') {
+            throw new LlmError(
+              `provider "${resolvedOptions.provider}" retries without limit, which a per-send preflight cannot bound`,
+              UNSUPPORTED_ATTEMPT_PREFLIGHT_CODE,
+            )
+          }
         }
       }
       const adapter = registration.adapter
