@@ -178,6 +178,20 @@ describe('PiAiAdapter provider routing', () => {
     expect(server.requests).toEqual([])
   })
 
+  it('refuses a per-send preflight it cannot honor before network I/O', async () => {
+    const adapter = adapterOf({ 'acme-gateway': {
+      displayName: 'Acme Gateway',
+      api: 'openai-completions',
+      baseURL: 'https://acme.test/v1',
+      models: [{ id: 'acme-large' }],
+    } })
+    await expect((async () => {
+      for await (const chunk of adapter.stream({
+        provider: 'acme-gateway', model: 'acme-large', messages: [], attemptPreflight: () => Promise.resolve(),
+      })) void chunk
+    })()).rejects.toMatchObject({ code: 'UNSUPPORTED_ATTEMPT_PREFLIGHT' })
+  })
+
   it('reports unknown catalog models before network I/O', async () => {
     const server = await mockServer([])
     const ctx = await harness(server.url)

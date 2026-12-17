@@ -73,6 +73,37 @@ describe('DeepSeek attempt preflight', () => {
     expect(JSON.stringify(attempt)).not.toContain('hæ')
   })
 
+  it('omits absent settings and reports thinking when effort is off', async () => {
+    const server = await mockServer([{ kind: 'sse', events: textEvents }, { kind: 'sse', events: textEvents }])
+    const seen: LlmAttemptRequest[] = []
+    const record = (attempt: LlmAttemptRequest): Promise<void> => { seen.push(attempt); return Promise.resolve() }
+    const adapter = adapterFor(server.url)
+
+    await drain(adapter.stream({ provider: 'deepseek', model: 'deepseek-v4-flash', messages: [], attemptPreflight: record }))
+    await drain(adapter.stream({
+      provider: 'deepseek', model: 'deepseek-v4-flash', messages: [], reasoningEffort: ReasoningEffortId('off'), attemptPreflight: record,
+    }))
+
+    expect(seen[0]).not.toHaveProperty('maxTokens')
+    expect(seen[0]).not.toHaveProperty('reasoning')
+    expect(seen[0]).toMatchObject({ messageCount: 0, toolCount: 0 })
+    expect(seen[1]).toMatchObject({ reasoning: 'disabled' })
+  })
+
+  it('reports a cancellation during the preflight as an abort without sending', async () => {
+    const server = await mockServer([{ kind: 'sse', events: textEvents }])
+    const controller = new AbortController()
+
+    await expect(drain(adapterFor(server.url).stream({
+      ...request(() => {
+        controller.abort('caller stopped')
+        return Promise.reject(new Error('preflight saw the abort'))
+      }),
+      signal: controller.signal,
+    }))).rejects.toMatchObject({ code: 'ABORTED' })
+    expect(server.requests).toHaveLength(0)
+  })
+
   it('sends nothing when the preflight refuses', async () => {
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
 
