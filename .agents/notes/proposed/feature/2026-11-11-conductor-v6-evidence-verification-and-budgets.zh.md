@@ -12,7 +12,7 @@ Status: proposed
 
 ### 所有权与版本分配
 
-根据所有者 2026 年 12 月 13 日由 Claude 重建 Codex 设计分支的决定，Claude 维护唯一 schema 及版本分配，所有者 review 并 merge。v6 是工作名称，不是已冻结 schema 或已分配发布编号。下述 provider 可行性 G0 先执行：其证据经 review 前，不冻结格式，也不开始 v6 实施。分配、实施及 merge 前重新检查已合并 master；编号占用时协调重新分配。本设计 PR 不增加运行时、格式升级或迁移。保留 rc.7，核心不依赖 Conductor。
+根据所有者 2026 年 12 月 13 日由 Claude 重建 Codex 设计分支的决定，Claude 维护唯一 schema 及版本分配，所有者 review 并 merge。v6 已分配为记录格式版本 6，不是发布编号。provider 可行性 G0 先执行；所有者已 review 其结果，并于 2026 年 12 月 17 日批准冻结（见 [G0 结果与格式冻结](#g0-result-and-format-freeze)）。分配、实施及 merge 前重新检查已合并 master；编号占用时协调重新分配。本设计 PR 不增加运行时、格式升级或迁移。保留 rc.7，核心不依赖 Conductor。
 
 本文负责合并后的未来字段与验收规则。[声明设计](2026-11-05-conductor-analysis-claim-verification.md)、[Detective 设计](2026-11-05-conductor-detective-evidence-budget.md)、[intake 决策](../../implemented/feature/2026-10-25-conductor-intake-and-report-completion.md)与[子 agent 限额决策](../../implemented/architecture/2026-11-02-reserved-child-identity-and-output-token-limit.md)保留各自独立理由及已交付行为。#75 第一阶段与 #58 A 阶段不需要 v6；其尚未合并实现不能视为 master 行为。所有者暂缓 #100，不接受 #105 作为价格优化，并保留 #106 两项研究；v6 不能静默要求这些 PR 先合并。
 
@@ -29,6 +29,29 @@ Status: proposed
 G0 对 v6 预算可能使用的每条固定路由各执行一次。首个计划涵盖 DeepSeek adapter 的 `deepseek-flash` 与 `deepseek-v4-pro`；只有在某个受预算约束的 profile 选用 pi-ai adapter 时才包括它。每条路由发送 48 个请求：Unicode、转义 JSON、带历史的工具定义、缓存命中重复，以及六个最长 128k 输入 token 的长上下文。重试路径先用无密钥的假 transport 计数。每个请求的输出上限为 16 个 token，因此费用主要来自输入。
 
 按 2026 年 12 月 15 日读取的[官方价格](https://api-docs.deepseek.com/quick_start/pricing)，高峰时段缓存未命中输入价格为：`deepseek-flash` 每百万 token 0.30 美元，`deepseek-v4-pro` 每百万 token 1.32 美元。每条路由最多发送约 94 万输入 token，因此高峰时段费用最多约 0.28 美元和 1.24 美元，非高峰时段减半。请所有者批准所有 G0 调用合计 5 美元的硬上限，并在非高峰时段执行；达到上限即停止，并报告已测得的结果。获得批准前不发出任何调用。所有者已于 2026 年 12 月 15 日批准该上限。执行 G0 的受保护 harness 记录在 [G0 harness 说明](../../implemented/testing/2026-12-17-conductor-g0-measurement-harness.md)中。
+
+<a id="g0-result-and-format-freeze"></a>
+
+### G0 结果与格式冻结
+
+G0 于 2026 年 12 月 17 日在非高峰时段运行，使用[受保护 harness](../../implemented/testing/2026-12-17-conductor-g0-measurement-harness.md)，经 DeepSeek adapter 测量 `deepseek-v4-flash` 与 `deepseek-v4-pro`。全部 96 次调用均无错误完成，费用为 5 美元上限中的 0.28 美元；上限和高峰守卫都未停止运行。
+
+| 路由 | 调用 | Prompt token | 缓存命中 | 最大 prompt | 最差低估 | 每字节最大 token |
+|---|---:|---:|---:|---:|---:|---:|
+| `deepseek-v4-flash` | 48 | 358,377 | 13,184 | 121,176 | −332 | 0.525 |
+| `deepseek-v4-pro` | 48 | 358,579 | 14,336 | 121,175 | −321 | 0.539 |
+
+负的低估值表示字节上界在每个用例中都高于报告的输入。所有者于 2026 年 12 月 17 日批准以下内容：
+
+- **选定上界。** 候选 (a) 是两条已测路由的约束性输入上界：完整序列化请求的 UTF-8 字节数加 256 token 余量。只有在变更后的路由上重新执行 G0 才能改变它。
+- **暂时否决候选 (b)。** 这些路由没有固定且可再分发的离线 tokenizer，因此未测量 (b)。日后加入属于路由变更，需要单独的 G0。
+- **仅限已测路由。** 受预算约束的 profile 只能选择这两条已测 DeepSeek 路由。pi-ai adapter 需先通过自己的 G0，受预算约束的 profile 才能选择它。
+- **缓存。** 缓存命中约占 prompt token 的 4%，因此 G0 未显示缓存折扣。预算按下文规定把缓存读取 token 计为输入，不宣称节省。
+- **版本分配。** 记录格式版本 6 分配给本设计。2026 年 12 月 17 日已合并 master 为版本 5，且没有打开的 PR 占用 6。该常量只在集成 PR 中修改。
+- **限制。** 下文提议的 Config 默认值成为初始默认值。集成 PR 依据完整 schema 重新验证。
+- **待证明。** harness 在关闭重试的情况下统计了实际发送，但 dsh-llm-retry 之下的逐尝试 preflight 与请求元数据尚不存在。它们是第一个前置 PR，其无密钥测试必须证明记录的请求与上界描述的是同一冻结请求。在此之前不宣称硬预算。
+
+交付顺序：先是通用的逐尝试 preflight 与请求元数据 PR（核心 adapter、事件目录和两个 SDK 投影，不导入 Conductor），然后是 Conductor 包中格式 6 的一个完整集成 PR，包含 NO-GO 所有者问题和按记录规模启动 Ralph。格式 6 的任何部分都不在该集成 PR 之前合并。
 
 ### 必需的记录分组
 
@@ -152,7 +175,7 @@ Dispatch 前及接受验证或使用质量证据前立即观察身份。任何�
 
 ## 验收条件
 
-- 冻结 schema/版本前通过 G0：两种候选上界与精确 route usage 比较，证明 adapter 级重试/日志；付费校准前取得所有者批准。
+- 冻结 schema/版本前通过 G0：两种候选上界与精确 route usage 比较，证明 adapter 级重试/日志；付费校准前取得所有者批准。2026 年 12 月 17 日已对上界 (a) 完成；adapter 级日志由第一个前置 PR 证明。
 - 解析/篡改测试涵盖每个必需分组、不可能转换、过期/外来身份、超大数据、无效预留算术及 v5/不可用历史隔离。全部 fixture 为合成数据。
 - 声明：缺失/重复/重叠引用、遗漏重要陈述、循环前提、current-request 洗白、错误来源区间、模式切换、嵌入指令及缺失/错位标签均正确失败。通过真实装配测试有来源严格性、无来源接受及 Auditor 无关来源降级，包含已记录理由、整份报告标签、不变来源历史及受限后续 dispatch。
 - Verification：Git dirty/untracked/deleted 与非 Git 候选、捕获/检查/audit 期间变化、cold resume、只读修复及拒绝写入/GO/批准转移，使用真实文件系统和已批准质量路径。
