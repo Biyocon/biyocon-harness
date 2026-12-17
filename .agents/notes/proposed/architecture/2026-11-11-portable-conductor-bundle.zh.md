@@ -67,6 +67,8 @@ Conductor 运行引擎已分为可复用的软件包，但已安装的产品还�
 
 **状态，2026 年 12 月 13 日。** Stopgate 4a 已在离线 Windows 客户机中通过，Conductor 0.1.0-rc.7 作为面向 Windows x64 的私有预发布套件发布（[发布套件说明](../../implemented/process/2026-12-13-conductor-plugin-release-kit.md)）。该套件并非上文所述的公开发布：stopgate 4b、自有包名称、各项审计和宿主兼容性矩阵仍未完成，本提案继续保持 proposed 状态。
 
+**状态，2026 年 12 月 17 日。** 针对上游 `dsh-v0.3.0-rc.4` 的 [4b 调查](2026-12-17-conductor-stopgate-4b-upstream-survey.md)发现，仅靠轻量宿主 bundle 无法在那里通过 4b：会话层拒绝 Conductor 的必需事件，子会话身份与输出上限接缝也缺失。在继续 4b 工作之前，由所有者选择路径。
+
 ## 风险
 
 较新的上游宿主可能缺少 Conductor 依赖的通用 subagent、输出上限、所有者问题或事件目录能力；仅安装包不能证明兼容。移动所有者 UI 与必需事件识别可能改变回放及授权，因此测试须覆盖无效和不受支持的 record，以及成功运行。要求含 Conductor 历史的会话启用 bundle，意味着通用安装在明确启用 bundle 前不能显示这些会话的聊天；它必须给出清晰的拒绝，而非不完整的记录。客户端连接及账号权限留待独立适配器设计。只有在 bundle 交付时，两篇活跃笔记才被部分取代：[源码启动资源](../../implemented/bug-fix/2026-11-01-conductor-source-launch-assets.md)继续规定相对于安装位置读取、启动前准备、字节不变时不执行写入、原子发布及准备失败时拒绝启动，而包自身的准备步骤取代 CLI 生成；[角色配置资源](../../implemented/feature/2026-10-24-conductor-role-profile-assets.md)继续规定静态 WebP 关联、相对资源元数据及不提供运行时头像渲染，而打包的 bundle 资源取代 CLI 副本。两篇笔记均保持活跃，并继续对这些保留机制具有权威性。
