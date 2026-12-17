@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-12-17-conductor-g0-measurement-harness.md
+2026-12-17-conductor-g0-measurement-harness.md: 5ba6e8b9e4542f78b4de6ea139230fae67819309
+2026-12-17-conductor-g0-measurement-harness.zh.md: 43ae0ed6a811f508426eae6da02c4ca21fe90a90

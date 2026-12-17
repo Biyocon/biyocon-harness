@@ -28,7 +28,7 @@ Status: proposed
 
 G0 对 v6 预算可能使用的每条固定路由各执行一次。首个计划涵盖 DeepSeek adapter 的 `deepseek-flash` 与 `deepseek-v4-pro`；只有在某个受预算约束的 profile 选用 pi-ai adapter 时才包括它。每条路由发送 48 个请求：Unicode、转义 JSON、带历史的工具定义、缓存命中重复，以及六个最长 128k 输入 token 的长上下文。重试路径先用无密钥的假 transport 计数。每个请求的输出上限为 16 个 token，因此费用主要来自输入。
 
-按 2026 年 12 月 15 日读取的[官方价格](https://api-docs.deepseek.com/quick_start/pricing)，高峰时段缓存未命中输入价格为：`deepseek-flash` 每百万 token 0.30 美元，`deepseek-v4-pro` 每百万 token 1.32 美元。每条路由最多发送约 94 万输入 token，因此高峰时段费用最多约 0.28 美元和 1.24 美元，非高峰时段减半。请所有者批准所有 G0 调用合计 5 美元的硬上限，并在非高峰时段执行；达到上限即停止，并报告已测得的结果。获得批准前不发出任何调用。
+按 2026 年 12 月 15 日读取的[官方价格](https://api-docs.deepseek.com/quick_start/pricing)，高峰时段缓存未命中输入价格为：`deepseek-flash` 每百万 token 0.30 美元，`deepseek-v4-pro` 每百万 token 1.32 美元。每条路由最多发送约 94 万输入 token，因此高峰时段费用最多约 0.28 美元和 1.24 美元，非高峰时段减半。请所有者批准所有 G0 调用合计 5 美元的硬上限，并在非高峰时段执行；达到上限即停止，并报告已测得的结果。获得批准前不发出任何调用。所有者已于 2026 年 12 月 15 日批准该上限。执行 G0 的受保护 harness 记录在 [G0 harness 说明](../../implemented/testing/2026-12-17-conductor-g0-measurement-harness.md)中。
 
 ### 必需的记录分组
 
