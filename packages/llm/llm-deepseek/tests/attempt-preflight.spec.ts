@@ -115,6 +115,20 @@ describe('DeepSeek attempt preflight', () => {
     expect((await ctx.llm.resolveModelInfo('deepseek', 'deepseek-v4-flash')).supportsAttemptPreflight).toBe(true)
   })
 
+  it('fails a preflighted send on a redirect instead of resending unchecked', async () => {
+    const target = await mockServer([{ kind: 'sse', events: textEvents }])
+    const server = await mockServer([{
+      kind: 'http-error', status: 307, body: '', headers: { location: `${target.url}/chat/completions` },
+    }])
+    let calls = 0
+
+    await expect(drain(adapterFor(server.url).stream(request(() => { calls++; return Promise.resolve() }))))
+      .rejects.toMatchObject({ code: 'TRANSPORT' })
+    expect(calls).toBe(1)
+    expect(server.requests).toHaveLength(1)
+    expect(target.requests).toHaveLength(0)
+  })
+
   it('never puts the hook on the wire', async () => {
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
 

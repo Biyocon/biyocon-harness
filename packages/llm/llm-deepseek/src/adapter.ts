@@ -376,6 +376,9 @@ export class DeepSeekAdapter extends LlmAdapter {
         headers,
         body: payload,
         signal,
+        // A followed 307/308 would resend the body to another endpoint without
+        // a preflight, so a preflighted send fails on any redirect instead.
+        ...options.attemptPreflight === undefined ? {} : { redirect: 'error' as const },
       })
     } catch (error: unknown) {
       // The outer stream distinguishes caller cancellation and watchdog expiry.

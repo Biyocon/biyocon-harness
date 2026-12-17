@@ -13,7 +13,7 @@ Status: implemented
 在 dsh-llm 中新增通用、仅供宿主使用的 `GenerateOptions.attemptPreflight`。支持它的适配器在每次实际提供方发送时调用一次：在最终请求体生成之后、传输之前。它传入冻结的非秘密 `LlmAttemptRequest` 事实：提供方路由、wire 模型、端点 origin 与路径、序列化器标识、请求体字节长度与 SHA-256、输出上限、reasoning 设置、消息数和工具数。它从不传入 header、凭据或请求文本。拒绝会阻止该次发送；DeepSeek 适配器把非 `LlmError` 的拒绝包装为 `ATTEMPT_REFUSED`，并保留 `LlmError` 自身的代码。
 
 - **能力。** 确切路由声明 `supportsAttemptPreflight: true`。当路由未声明该能力或其提供方重试策略为 `always` 时，`LlmRuntime` 在到达适配器之前以 `UNSUPPORTED_ATTEMPT_PREFLIGHT` 拒绝携带该钩子的调用。
-- **DeepSeek。** 适配器对每个端点都声明该能力，因为每次发送都经过其唯一的 `request()` 路径。摘要覆盖的正是 `fetch` 发送的同一 UTF-8 字节。
+- **DeepSeek。** 适配器对每个端点都声明该能力，因为每次发送都经过其唯一的 `request()` 路径。摘要覆盖的正是 `fetch` 发送的同一 UTF-8 字节。经过 preflight 的发送遇到任何重定向都会失败，因为跟随 307 或 308 会在没有 preflight 的情况下把请求体重新发往另一个端点。
 - **pi-ai。** 适配器拒绝该钩子，因为其库可能在适配器之下重试或改写请求。受预算约束的 profile 使用它之前，需要单独的设计和 G0。
 - **重试。** 到达适配器的重试是一次新的发送，会再次调用钩子。尝试序号和预留由钩子所有者分配；dsh-llm 不保存预算状态。
 
