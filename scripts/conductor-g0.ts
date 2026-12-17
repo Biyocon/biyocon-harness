@@ -26,8 +26,8 @@ import LlmRuntime, { BlockAssembler, CallId, createAssistantMessage, createToolR
 import type { ContentBlock, GenerateOptions, Message, ToolSchema } from '@deepseek-ai/dsh-llm'
 import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek'
 import {
-  APPROVED_CAP_USD, chargeUsd, CostGuard, G0_MAX_OUTPUT_TOKENS, g0Cases, nearPeak, PRICE_SOURCE, PRICES_AS_OF,
-  summarizeByteBound, worstCaseUsd,
+  APPROVED_CAP_USD, chargeUsd, CostGuard, G0_MAX_OUTPUT_TOKENS, g0Cases, msUntilNextPeak, nearPeak, PEAK_ABORT_MARGIN_MS,
+  PRICE_SOURCE, PRICES_AS_OF, summarizeByteBound, worstCaseUsd,
 } from './conductor-g0-lib.ts'
 import type { ByteBoundSummary, G0Case, Observation, ProviderUsage } from './conductor-g0-lib.ts'
 
@@ -202,7 +202,16 @@ export async function runG0(options: G0RunOptions): Promise<G0Report> {
     current.observation.sends += 1
     current.observation.requestBytes += bytes
     current.worstUsd += worstUsd
-    const response = await transport(input, init)
+    let sendInit = init
+    if (paid) {
+      // The peak check above runs once per send; an absolute deadline keeps a
+      // slow or kept-alive stream from running into the next peak period.
+      const deadlineMs = msUntilNextPeak(now()) - PEAK_ABORT_MARGIN_MS
+      current.observation.deadlineMs = deadlineMs
+      const deadline = AbortSignal.timeout(deadlineMs)
+      sendInit = { ...init, signal: init.signal ? AbortSignal.any([init.signal, deadline]) : deadline }
+    }
+    const response = await transport(input, sendInit)
     if (response.body === null) return response
     const decoder = new TextDecoder()
     const call = current

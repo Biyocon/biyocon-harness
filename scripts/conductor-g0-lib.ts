@@ -41,6 +41,24 @@ export function isPeak(at: Date): boolean {
   return (minutes >= 60 && minutes < 240) || (minutes >= 360 && minutes < 600)
 }
 
+/** Milliseconds from `at` until the next peak period starts. */
+export function msUntilNextPeak(at: Date): number {
+  const day = new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()))
+  for (let offset = 0; offset <= 7; offset++) {
+    const date = new Date(day.getTime() + offset * 86_400_000)
+    const weekday = date.getUTCDay()
+    if (weekday === 0 || weekday === 6) continue
+    for (const hour of [1, 6]) {
+      const start = date.getTime() + hour * 3_600_000
+      if (start > at.getTime()) return start - at.getTime()
+    }
+  }
+  throw new Error('G0: no peak period within a week')
+}
+
+/** A paid send is aborted this long before the next peak period starts. */
+export const PEAK_ABORT_MARGIN_MS = 60_000
+
 /** Whether a call starting at `at` could still be running when a peak period starts. */
 export function nearPeak(at: Date, marginMinutes = 15): boolean {
   return isPeak(at) || isPeak(new Date(at.getTime() + marginMinutes * 60_000))
@@ -298,6 +316,8 @@ export interface Observation {
   sends: number
   usage?: ProviderUsage
   chargedUsd: number
+  /** Paid mode: the call was aborted at most this many milliseconds after it started, before the next peak period. */
+  deadlineMs?: number
   error?: string
 }
 

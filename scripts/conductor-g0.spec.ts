@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  APPROVED_CAP_USD, chargeUsd, CostGuard, fillerText, g0Cases, isPeak, LONG_CONTEXT_BYTES, nearPeak, priceFor,
+  APPROVED_CAP_USD, chargeUsd, CostGuard, fillerText, g0Cases, isPeak, LONG_CONTEXT_BYTES, msUntilNextPeak, nearPeak, priceFor,
   summarizeByteBound, TEMPLATE_ALLOWANCE_TOKENS, worstCaseUsd,
 } from './conductor-g0-lib.ts'
 import type { G0Case, Observation } from './conductor-g0-lib.ts'
@@ -49,6 +49,12 @@ describe('conductor G0 guards', () => {
     expect(isPeak(OFF_PEAK)).toBe(false)
     expect(nearPeak(new Date('2026-12-16T00:50:00Z'))).toBe(true)
     expect(nearPeak(OFF_PEAK)).toBe(false)
+  })
+
+  it('finds the next peak start across nights and weekends', () => {
+    expect(msUntilNextPeak(OFF_PEAK)).toBe(2 * 3_600_000)
+    expect(msUntilNextPeak(new Date('2026-12-16T04:30:00Z'))).toBe(90 * 60_000)
+    expect(msUntilNextPeak(new Date('2026-12-18T12:00:00Z'))).toBe((2 * 24 + 13) * 3_600_000)
   })
 
   it('prices calls from reported usage and from the worst case before sending', () => {
@@ -138,6 +144,27 @@ describe('conductor G0 run on the real DeepSeek route', () => {
     process.env.DSH_G0_TEST_KEY = 'sk-g0-test-fixture'
     try {
       await expect(runG0({ mode: 'paid', cases, transport, approval: 'owner', now: () => PEAK, apiKeyEnv: 'DSH_G0_TEST_KEY' })).rejects.toThrow('peak')
+    } finally {
+      delete process.env.DSH_G0_TEST_KEY
+    }
+  })
+
+  it('bounds each paid send by an absolute deadline before the next peak', async () => {
+    // The adapter aborts its own controller once the stream ends, so the
+    // signal state is recorded when the request is sent.
+    const seen: { isSignal: boolean; abortedAtSend: boolean }[] = []
+    const transport: Transport = async (input, init) => {
+      seen.push({ isSignal: init?.signal instanceof AbortSignal, abortedAtSend: init?.signal?.aborted ?? true })
+      return syntheticTransport(input, init)
+    }
+    process.env.DSH_G0_TEST_KEY = 'sk-g0-test-fixture'
+    try {
+      const report = await runG0({
+        mode: 'paid', models: ['deepseek-v4-flash'], cases: cases.slice(0, 1), transport, approval: 'owner',
+        now: () => new Date('2026-12-16T00:40:00Z'), apiKeyEnv: 'DSH_G0_TEST_KEY',
+      })
+      expect(report.observations[0]?.deadlineMs).toBe(19 * 60_000)
+      expect(seen[0]).toEqual({ isSignal: true, abortedAtSend: false })
     } finally {
       delete process.env.DSH_G0_TEST_KEY
     }
