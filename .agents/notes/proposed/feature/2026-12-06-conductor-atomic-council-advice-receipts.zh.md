@@ -89,7 +89,7 @@ Conductor 控制器提供四个内部操作：授权一次有界 Council 调用�
 
 将获批调用记录、逻辑代次、进行中预留和回执保存在有类型的 Conductor 运行聚合中。它们是必需数据，不能作为 v5 的无类型额外键，也不能伪装成所有者响应。这要求采用下一个统一分配的 `CONDUCTOR_RECORD_FORMAT_VERSION`；继续执行 v5 时应明确报告版本错误，同时保留现有聊天历史访问。不提出自动迁移或活动 pilot repinning。
 
-不得独立分配 v6。共享 schema 协调遵循 [PR #109](https://github.com/Biyocon/biyocon-harness/pull/109)：Codex 维护 schema 与版本分配，Claude 评审，所有者批准合入。其中 v6 仅为工作名称；格式冻结或数字版本分配必须等到 G0 和合并评审之后。本工作与 [#30 阶段 2](https://github.com/Biyocon/biyocon-harness/issues/30)、[Detective 证据预算阶段 B](2026-11-05-conductor-detective-evidence-budget.md) 和[声明核验](2026-11-05-conductor-analysis-claim-verification.md) 一起提供拟议 schema 影响。一个已合入版本只能对应一种布局。实施前及合入前，schema 负责人都必须依据已合入 master 记录共同认可的数字版本；未分配版本则阻止实施。如果该版本已分配或交付，应选择下一个共同认可的版本，不得重新解释它。本提案不授权任何 G0 工作或付费测量。
+不得独立分配 v6。共享 schema 协调遵循 [PR #147](https://github.com/Biyocon/biyocon-harness/pull/147)：Claude 维护 schema 与版本分配，所有者评审并批准合入。其中 v6 仅为工作名称；格式冻结或数字版本分配必须等到 G0 和合并评审之后。本工作与 [#30 阶段 2](https://github.com/Biyocon/biyocon-harness/issues/30)、[Detective 证据预算阶段 B](2026-11-05-conductor-detective-evidence-budget.md) 和[声明核验](2026-11-05-conductor-analysis-claim-verification.md) 一起提供拟议 schema 影响。一个已合入版本只能对应一种布局。实施前及合入前，schema 负责人都必须依据已合入 master 记录共同认可的数字版本；未分配版本则阻止实施。如果该版本已分配或交付，应选择下一个共同认可的版本，不得重新解释它。本提案不授权任何 G0 工作或付费测量。
 
 拟议的 required-on-read 会话事件为 `conductor/advice-call-authorized`、`conductor/advice-received` 和 `conductor/advice-input-consumed`，并配套有类型的解码器、传输和重放投影。每次变更都原子保存其事实及对应的 Conductor 检查点。已提交回执负责去重；可变 Python `_received` 标记不参与。旧读取器拒绝这些事件；任何事件都不标记为 ignorable。实现期间通过 `gen-persistence-catalog` 重新生成 `KNOWN_SESSION_EVENT_TYPES`，通过 `verify-persistence-catalog` 验证，并更新两个 SDK 的预期输出。SQLite 结构变更必须提升 provider 的单调 schema 版本；仅新增事件类型不改变会话封装格式 0。
 
