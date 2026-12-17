@@ -282,6 +282,11 @@ export class PiAiAdapter extends LlmAdapter {
     if (options.stop !== undefined) {
       throw new LlmError('llm-pi-ai does not support GenerateOptions.stop', 'UNSUPPORTED_OPTION')
     }
+    // The library may retry or rewrite requests below this call, so no hook
+    // here can see every actual provider send. Refuse rather than ignore it.
+    if (options.attemptPreflight !== undefined) {
+      throw new LlmError('llm-pi-ai cannot run a preflight before every provider send', 'UNSUPPORTED_ATTEMPT_PREFLIGHT')
+    }
     // One capture per stream call, taken before any await: the profile, the
     // model descriptor, and the collection all come from the same immutable
     // snapshot, and the credential freezes with them. A configuration change

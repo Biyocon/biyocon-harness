@@ -36,6 +36,8 @@
 
 确切模型的结果只有在适配器能够保证 `maxTokens` 限制包括 reasoning 在内的全部生成输出时，才可声明 `enforcesMaxTokensIncludingReasoning: true`。宿主设置的 `GenerateOptions.requireOutputTokenLimit` 要求显式的正数 `maxTokens`；未声明保证的确切路由会以 `UNSUPPORTED_OUTPUT_TOKEN_LIMIT` 拒绝。该保证标志仅供宿主使用，不会序列化到提供方 wire。子智能体循环以此检查累计输出上限，并计入已包含 reasoning 的 `outputTokens`。
 
+宿主还可以设置 `GenerateOptions.attemptPreflight`。支持它的适配器会在每次实际提供方发送时调用一次：在最终请求体生成之后、传输之前，传入冻结的非秘密事实（`LlmAttemptRequest`）：路由、端点、序列化器、请求体字节长度与 SHA-256、输出上限、reasoning 设置和计数，从不包含 header、凭据或请求文本。拒绝会阻止该次发送。每次到达适配器的重试都是新的发送，并获得自己的调用。当确切路由未声明 `supportsAttemptPreflight: true` 或其重试策略为 `always` 时，运行时以 `UNSUPPORTED_ATTEMPT_PREFLIGHT` 拒绝该调用。DeepSeek 适配器声明了此能力；pi-ai 适配器拒绝该钩子，因为其库可能在适配器之下发送。
+
 `defaultMaxTokens` 是适配器配置的单次请求输出上限，不是模型硬上限。仅当请求省略 `maxTokens` 时，`resolveCallConfig()` 才会填入该值；显式上限优先。推理标识符是由适配器定义的不透明字符串，而非核心枚举：同一次解析只接受与已公布标识符完全一致的值，在存在 `defaultEffort` 时填入它，否则保留提供方默认值。异步模型解析器会接收调用方信号，并且必须在取消后尽快结算。`prepareCall()` 还会返回同一次查询得到的、与适配器内部状态分离的上下文元数据，通过 `adapterDefaults` 标明填入了哪些 `maxTokens` 和 `reasoningEffort` 字段，并在请求头记录和最终分发期间始终保留同一项精确的适配器注册。因此，HMR（热模块替换）不会把一个适配器的能力结果与另一个适配器的请求混用；复用其一次性句柄或更改调用配置字段会以 `INVALID_PREPARED_CALL` 失败。不支持的显式或配置推理强度会在提供方 I/O 前以 `UNSUPPORTED_REASONING_EFFORT` 失败。
 
 ### 事件
