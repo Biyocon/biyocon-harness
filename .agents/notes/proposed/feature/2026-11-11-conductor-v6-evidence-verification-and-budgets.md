@@ -12,7 +12,7 @@ English | [中文](2026-11-11-conductor-v6-evidence-verification-and-budgets.zh.
 
 ### Ownership and allocation
 
-By the owner's decision of 13 December 2026 to recreate Codex's design branches under Claude, Claude maintains the single schema and version allocation; the owner reviews and merges. v6 is a working name, not a frozen schema or allocated release number. Provider-feasibility gate G0 below comes first: do not freeze the format or start v6 implementation until its evidence is reviewed. Recheck merged master before allocation, implementation and merge; an occupied number requires coordinated reallocation. This design PR adds no runtime, format bump or migration. Keep rc.7 and core free of Conductor dependencies.
+By the owner's decision of 13 December 2026 to recreate Codex's design branches under Claude, Claude maintains the single schema and version allocation; the owner reviews and merges. v6 is allocated record format version 6, not a release number. Provider-feasibility gate G0 came first; the owner reviewed its result and approved the freeze on 17 December 2026 (see [G0 result and format freeze](#g0-result-and-format-freeze)). Recheck merged master before allocation, implementation and merge; an occupied number requires coordinated reallocation. This design PR adds no runtime, format bump or migration. Keep rc.7 and core free of Conductor dependencies.
 
 This note owns the combined future fields and acceptance rules. The [claim design](2026-11-05-conductor-analysis-claim-verification.md), [Detective design](2026-11-05-conductor-detective-evidence-budget.md), [intake decision](../../implemented/feature/2026-10-25-conductor-intake-and-report-completion.md) and [child-limit decision](../../implemented/architecture/2026-11-02-reserved-child-identity-and-output-token-limit.md) retain their independent rationale and delivered behavior. #75 phase 1 and #58 phase A require no v6. Their unmerged implementations are not assumed master behavior. The owner holds #100, does not accept #105 as a price optimization, and preserves both #106 studies; v6 must not silently require those merges.
 
@@ -29,6 +29,27 @@ The retained 606 calls can inform offline calibration, but do not establish both
 G0 runs once for each pinned route a v6 budget may use. The first plan covers the DeepSeek adapter with `deepseek-flash` and `deepseek-v4-pro`; the pi-ai adapter joins only if a budgeted profile selects it. Each route gets 48 requests: Unicode, escaped JSON, tool definitions with history, cache-hit repeats and six long contexts of up to 128k input tokens. Retry paths are counted first with a keyless fake transport. Output is capped at 16 tokens per request, so input dominates the cost.
 
 At the [official prices](https://api-docs.deepseek.com/quick_start/pricing) read on 15 December 2026, peak cache-miss input costs $0.30 per million tokens for `deepseek-flash` and $1.32 for `deepseek-v4-pro`. Each route sends at most about 0.94 million input tokens, so the plan costs at most about $0.28 and $1.24 at peak, and half that off-peak. The owner is asked to approve a hard cap of $5 for all G0 calls, run off-peak; the run stops at the cap and reports what it measured. No call is made before that approval. The owner approved this cap on 15 December 2026. The guarded harness that runs G0 is recorded in the [G0 harness note](../../implemented/testing/2026-12-17-conductor-g0-measurement-harness.md).
+
+### G0 result and format freeze
+
+G0 ran on 17 December 2026, off-peak, with the [guarded harness](../../implemented/testing/2026-12-17-conductor-g0-measurement-harness.md) on the DeepSeek adapter with `deepseek-v4-flash` and `deepseek-v4-pro`. All 96 calls completed without errors and cost $0.28 of the $5 cap; neither the cap nor the peak guard stopped the run.
+
+| Route | Calls | Prompt tokens | Cache hit | Largest prompt | Worst undercount | Max tokens/byte |
+|---|---:|---:|---:|---:|---:|---:|
+| `deepseek-v4-flash` | 48 | 358,377 | 13,184 | 121,176 | −332 | 0.525 |
+| `deepseek-v4-pro` | 48 | 358,579 | 14,336 | 121,175 | −321 | 0.539 |
+
+A negative undercount means the byte bound was above the reported input in every case. The owner approved the following on 17 December 2026:
+
+- **Selected bound.** Candidate (a) is the binding input bound for both measured routes: UTF-8 bytes of the complete serialized request plus a margin of 256 tokens. It changes only through a new G0 on the changed route.
+- **Candidate (b) rejected for now.** No pinned, redistributable offline tokenizer exists for these routes, so (b) was not measured. Adding one later is a route change that needs its own G0.
+- **Measured routes only.** Budgeted profiles may select only the two measured DeepSeek routes. The pi-ai adapter needs its own G0 before a budgeted profile may select it.
+- **Cache.** Cache hits were about 4% of prompt tokens, so G0 shows no cache discount. Budgets charge cache-read tokens as input, as specified below, and claim no saving.
+- **Version allocation.** Record format version 6 is allocated to this design. Merged master was at version 5 on 17 December 2026 and no open PR claimed 6. The constant changes only in the integration PR.
+- **Limits.** The proposed Config defaults below become the initial defaults. The integration PR revalidates them against the complete schema.
+- **Open proof.** The harness counted actual sends with retries off, but the per-attempt preflight and request metadata below dsh-llm-retry do not exist yet. They are the first prerequisite PR, whose keyless tests must show that the logged request and the bound describe the same frozen request. Until then, no hard-budget claim is made.
+
+Delivery order: first the generic per-attempt preflight and request-metadata PR (core adapters, event catalog and both SDK projections, no Conductor imports), then one complete integration PR for format 6 in the Conductor packages, including the NO-GO owner question and Ralph by recorded size. No part of format 6 merges before that integration PR.
 
 ### Required record groups
 
@@ -152,7 +173,7 @@ Use one integration branch with reviewable commits. Merge no partial interpretat
 
 ## Acceptance criteria
 
-- G0 passes before schema/version freeze: compare both candidate bounds with exact-route usage, prove adapter-level retry/logging, and obtain owner approval before paid calibration.
+- G0 passes before schema/version freeze: compare both candidate bounds with exact-route usage, prove adapter-level retry/logging, and obtain owner approval before paid calibration. Done on 17 December 2026 for bound (a); adapter-level logging is proved by the first prerequisite PR.
 - Parser/tamper tests cover every required group, impossible transitions, stale/foreign identities, oversized data, malformed reservation arithmetic and v5/unavailable history isolation. All fixtures are synthetic.
 - Claims: missing/duplicate/overlapping quotes, omitted material assertions, cyclic premises, current-request laundering, wrong source spans, mode switching, embedded directives and missing/wrong labels fail appropriately. Test source-backed strictness, source-free acceptance and Auditor's irrelevant-source downgrade with logged reason, whole-report labels, unchanged source history and restricted subsequent dispatch through actual composition.
 - Verification: Git dirty/untracked/deleted and non-Git candidates, changes during capture/check/audit, cold resume, read-only repair and denied write/GO/approval transfer use real filesystem and approved quality paths.
